@@ -427,10 +427,22 @@
     // =========================================================================
     // SESSION MANAGEMENT (Vertical Sidebar Stack - Bump on Edit Only)
     // =========================================================================
+    function getNextSessionName() {
+      let maxNum = 0;
+      sessions.forEach(s => {
+        const m = (s.name || '').trim().match(/^sesi\s*(\d+)$/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return `Sesi ${maxNum + 1}`;
+    }
+
     function createEmptySessionObject(name) {
       return {
         id: 'ses_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        name: name || `Sesi ${sessions.length + 1}`,
+        name: name || getNextSessionName(),
         currency: 'CNY',
         exchangeRate: '',
         grossWeight: '',
@@ -487,12 +499,13 @@
     async function upsertSessionToSupabase(ses) {
       if (!ses) return;
       try {
-        await sb.from('ceisa_sessions').upsert({
+        const { error } = await sb.from('ceisa_sessions').upsert({
           id: ses.id,
           name: ses.name,
           data: ses,
           updated_at: new Date().toISOString()
         });
+        if (error) console.error('Gagal upsert ke Supabase:', error);
       } catch (e) {
         console.warn('Gagal simpan ke Supabase:', e);
       }
@@ -556,14 +569,15 @@
         items: ses.items
       });
 
-      // Hanya naikkan ke paling atas jika ada perubahan isi data
-      if (prevSnapshot !== newSnapshot && idx > 0) {
-        sessions.splice(idx, 1);
-        sessions.unshift(ses);
-        renderSessionSidebar();
+      // Hanya naikkan & simpan jika ada perubahan isi data
+      if (prevSnapshot !== newSnapshot) {
+        if (idx > 0) {
+          sessions.splice(idx, 1);
+          sessions.unshift(ses);
+          renderSessionSidebar();
+        }
+        saveSessionsToStorage();
       }
-
-      saveSessionsToStorage();
     }
 
     function loadSessionIntoUI(id) {
@@ -600,16 +614,15 @@
       renderSessionSidebar();
       renderItems();
       isLoadingSession = false;
-      calculate();
-      saveSessionsToStorage();
+      calculate(false); // Jangan trigger upsert saat baru load/buka sesi
     }
 
-    function createNewSession() {
+    async function createNewSession() {
       saveCurrentSessionState();
-      const newNum = sessions.length + 1;
-      const newSes = createEmptySessionObject(`Sesi ${newNum}`);
+      const newSes = createEmptySessionObject();
       sessions.unshift(newSes);
       loadSessionIntoUI(newSes.id);
+      await upsertSessionToSupabase(newSes);
     }
 
     function switchSession(id) {
@@ -618,7 +631,7 @@
       loadSessionIntoUI(id);
     }
 
-    function renameSession(id) {
+    async function renameSession(id) {
       const ses = sessions.find(s => s.id === id);
       if (!ses) return;
       const newName = prompt('Ganti nama sesi:', ses.name);
@@ -628,8 +641,7 @@
           document.getElementById('activeSessionNameLabel').textContent = ses.name;
         }
         renderSessionSidebar();
-        saveSessionsToStorage();
-        upsertSessionToSupabase(ses);
+        await upsertSessionToSupabase(ses);
       }
     }
 
@@ -639,9 +651,7 @@
       const idx = sessions.findIndex(s => s.id === id);
       if (idx === -1) return;
 
-      // Batalkan auto-save tertunda supaya sesi yang dihapus nggak ke-upsert ulang
       clearTimeout(saveTimer);
-
       sessions.splice(idx, 1);
 
       if (activeSessionId === id) {
@@ -651,7 +661,13 @@
         renderSessionSidebar();
       }
 
-      const { error } = await sb.from('ceisa_sessions').delete().eq('id', id);
+      const { data, error } = await sb
+        .from('ceisa_sessions')
+        .delete()
+        .eq('id', id)
+        .select();
+
+      console.log('Hasil delete:', { data, error });
       if (error) {
         console.error('Gagal hapus sesi di Supabase:', error);
       }
@@ -1010,7 +1026,7 @@
       };
     }
 
-    function calculate() {
+    function calculate(shouldSave = true) {
       const curr = document.getElementById('currency').value;
       const kurs = curr === 'IDR' ? 1 : (parseFloat(document.getElementById('exchangeRate').value) || 0);
 
@@ -1142,7 +1158,7 @@
       }
 
       computeRecommendations(targetPerKg, targetTotalPungutan, res.totalPungutan, invoiceTotal, freight, grossWeight, kurs, autoIns, insurance, curr);
-      saveCurrentSessionState();
+      if (shouldSave) saveCurrentSessionState();
     }
 
     function computeRecommendations(targetPerKg, targetTotal, currentTotal, currentInvoice, freight, grossWeight, kurs, autoIns, fixedIns, curr) {
