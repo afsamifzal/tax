@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BerapaNyak? — Simulasi Pungutan CEISA 4.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #DCE3F0;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Deep Slate-Teal Hero Banner inspired by reference */
+    .hero-slate-banner {
+      background: linear-gradient(135deg, #24384D 0%, #33506E 55%, #3E6385 100%);
+    }
+    /* Crisp Input Styling so fields never blend into white cards */
+    .field-input {
+      background-color: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      color: #0F172A;
+      transition: all 0.15s ease;
+    }
+    .field-input:focus {
+      background-color: #FFFFFF;
+      border-color: #2B4865;
+      box-shadow: 0 0 0 3px rgba(43, 72, 101, 0.14);
+      outline: none;
+    }
+    .field-readonly {
+      background-color: #E2E8F0;
+      border: 1.5px solid #CBD5E1;
+      color: #334155;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.7;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:px-6 lg:px-8 flex justify-center items-start selection:bg-[#2B4865] selection:text-white">
+
+  <!-- Main App Shell (Slim Left Sidebar + Crisp White Workspace) -->
+  <div class="w-full max-w-[1360px] bg-white rounded-[30px] shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border border-slate-200/90 flex overflow-hidden">
+
+    <!-- Slim Left Sidebar (Matching Reference Left Rail) -->
+    <aside class="hidden md:flex flex-col items-center justify-between w-[76px] bg-white border-r border-slate-200/80 py-7 shrink-0">
+      <div class="flex flex-col items-center gap-8">
+        <!-- Bold Navy Brand Monogram -->
+        <div class="w-11 h-11 rounded-2xl bg-[#24384D] text-white flex items-center justify-center font-extrabold text-xl tracking-tighter shadow-sm select-none">
+          BN
+        </div>
+
+      <!-- Bottom Reset Button -->
+      <button type="button" onclick="resetForm()" title="Kosongkan Form"
+        class="flex flex-col items-center gap-1 text-slate-400 hover:text-rose-600 transition">
+        <div class="w-10 h-10 rounded-xl hover:bg-rose-50 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </div>
+        <span class="text-[10px] font-bold">Reset</span>
+      </button>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <div class="flex-1 bg-[#F8FAFC] p-5 sm:p-7 lg:p-8 min-w-0">
+
+      <!-- Top Bar (Status Search-Style Pill + User/Action Controls) -->
+      <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <!-- Left Status Pill -->
+        <div class="flex flex-wrap items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#24384D]">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Server is up!
+          </span>
+          <span class="text-slate-300">|</span>
+          <span id="navCifPill" class="text-xs font-mono-num font-bold text-slate-700">CIF: 0.00 CNY</span>
+          <span class="text-slate-300">|</span>
+          <span id="navNdpbmPill" class="text-xs font-mono-num font-extrabold text-[#2B4865]">NDPBM: Rp 0</span>
+        </div>
+
+        <!-- Right Action Buttons -->
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="resetForm()"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Kosongkan
+          </button>
+
+          <button type="button" onclick="copySummary()" id="btnCopy"
+            class="px-5 py-2.5 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>Salin Ringkasan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- =================================================================== -->
+      <!-- STRICT LEFT-TO-RIGHT FLOW GRID                                      -->
+      <!-- LEFT (7 Cols): Step 1 -> Step 2 Inputs                              -->
+      <!-- RIGHT (5 Cols): Sticky Output Banner, Taxes & Target Auto-Adjust    -->
+      <!-- =================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- =============================================================== -->
+        <!-- LEFT COLUMN: STEP 1 & STEP 2 INPUTS (7 Cols)                    -->
+        <!-- =============================================================== -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- STEP 1: KOMPONEN BIAYA & KURS -->
+          <section id="step1Section" class="bg-white rounded-[24px] p-6 border border-slate-200/90 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3.5 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="px-3 py-1 rounded-lg bg-[#24384D] text-white text-xs font-extrabold tracking-wide">
+                  STEP 1
+                </span>
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-900">Komponen Biaya & Kurs</h2>
+                  <p class="text-[11px] text-slate-500">Isi mata uang, kurs KMK CEISA, dan berat kotor dokumen</p>
+                </div>
+              </div>
+              <span id="cifBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-[#24384D] text-xs font-mono-num font-extrabold">
+                CIF: 0.00 CNY
+              </span>
+            </div>
+
+            <!-- Row 1: Valuta, Kurs KMK, Berat Kotor -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Valuta (Mata Uang)</label>
+                <select id="currency" onchange="handleCurrencyChange()"
+                  class="field-input w-full rounded-xl px-3.5 py-2.5 text-xs font-extrabold">
+                  <option value="CNY" selected>CNY — Chinese Yuan</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="SGD">SGD — Singapore Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="IDR">IDR — Rupiah</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold text-slate-700">2. Kurs Pajak (KMK)</label>
+                  <span id="kursNote" class="text-[10px] font-bold text-[#2B4865] bg-slate-100 px-2 py-0.5 rounded">Manual</span>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-2.5 text-xs font-extrabold text-slate-500">Rp</span>
+                  <input type="number" id="exchangeRate" value="" placeholder="2746.35" min="0.0001" step="any" oninput="calculate()"
+                    class="field-input w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">3. Berat Kotor Total</label>
+                <div class="relative">
+                  <input type="number" id="grossWeight" value="" placeholder="0" min="0.01" step="any" oninput="calculate()"
+                    class="field-input w-full rounded-xl pl-3.5 pr-9 py-2.5 text-xs font-mono-num font-bold">
+                  <span class="absolute right-3.5 top-2.5 text-xs font-extrabold text-slate-500">Kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Invoice, Freight, Asuransi, Total Jumlah -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-4 border-t border-slate-100">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-[11px] font-bold text-slate-700">Invoice (<span class="currLabel">CNY</span>)</label>
+                  <label class="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#2B4865] cursor-pointer">
+                    <input type="checkbox" id="autoInvoice" checked onchange="toggleAutoInvoice()" class="rounded border-slate-400 text-[#24384D]">
+                    Auto
+                  </label>
+                </div>
+                <input type="number" id="invoiceTotal" value="" placeholder="0.00" min="0" step="any" readonly oninput="calculate()"
+                  class="field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Freight (<span class="currLabel">CNY</span>)</label>
+                <input type="number" id="freight" value="" placeholder="0.00" min="0" step="any" oninput="calculate()"
+                  class="field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold">
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-[11px] font-bold text-slate-700">Asuransi</label>
+                  <label class="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#2B4865] cursor-pointer">
+                    <input type="checkbox" id="autoInsurance" checked onchange="toggleInsuranceMode()" class="rounded border-slate-400 text-[#24384D]">
+                    0,5%
+                  </label>
+                </div>
+                <input type="number" id="insurance" value="" placeholder="0.00" min="0" step="any" readonly oninput="calculate()"
+                  class="field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Total Barang</label>
+                <div id="totalUnitSummary" class="field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold truncate">
+                  0 pcs
+                </div>
+              </div>
+            </div>
+
+            <p id="invoiceMismatchWarn" class="hidden mt-3.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 font-semibold">
+              Total Invoice manual berbeda dari jumlah harga barang. Porsi CIF tiap seri dibagi proporsional.
+            </p>
+          </section>
+
+          <!-- STEP 2: DAFTAR SERI BARANG -->
+          <section id="step2Section" class="bg-white rounded-[24px] p-6 border border-slate-200/90 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3.5 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="px-3 py-1 rounded-lg bg-[#2B4865] text-white text-xs font-extrabold tracking-wide">
+                  STEP 2
+                </span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-base font-extrabold text-slate-900">Daftar Seri Barang</h2>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">
+                      <span id="itemCountBadge">1</span> Seri
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">Pilih satuan <strong class="text-slate-700">PCE</strong> atau <strong class="text-slate-700">KGM</strong> sesuai pos tarif CEISA</p>
+                </div>
+              </div>
+
+              <!-- Mode Input Harga Toggle + Tambah Barang -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Mode input harga">
+                  <button type="button" id="btnModeTotal" onclick="setPriceMode('total')"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#24384D] text-white shadow-2xs">
+                    Total Harga
+                  </button>
+                  <button type="button" id="btnModeUnit" onclick="setPriceMode('unit')"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600 hover:text-slate-900">
+                    Harga Satuan
+                  </button>
+                </div>
+
+                <button type="button" onclick="addItem()"
+                  class="px-4 py-2 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                  Tambah Seri
+                </button>
+              </div>
+            </div>
+
+            <div id="itemsContainer" class="space-y-4"></div>
+          </section>
+
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT COLUMN: OUTPUTS, RINCIAN & TARGET/KG (5 Cols - STICKY)    -->
+        <!-- =============================================================== -->
+        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
+
+          <!-- HERO SLATE-TEAL OUTPUT BANNER (Matching Reference Dark Top Banner) -->
+          <section class="hero-slate-banner text-white rounded-[24px] p-6 shadow-lg shadow-slate-900/10 relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-200">
+                HASIL PUNGUTAN PER KILO
+              </span>
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-mono-num font-bold text-white">
+                Bruto: <span id="lblWeight">0</span> Kg
+              </span>
+            </div>
+
+            <div class="flex items-baseline gap-2 my-2">
+              <span id="resPerKg" class="text-3xl sm:text-4xl font-mono-num font-extrabold tracking-tight text-white">Rp 0</span>
+              <span class="text-sm font-bold text-sky-200">/ Kg</span>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-200">Total Pungutan Dibayar</span>
+              <span id="resTotalPungutan" class="text-lg font-mono-num font-extrabold text-amber-300">Rp 0</span>
+            </div>
+          </section>
+
+          <!-- RINCIAN PPN, BM, PPh (High-Contrast White Cards) -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-extrabold text-[10px]">PPN</span>
+                <span class="text-[10px] font-bold text-slate-400">Impor</span>
+              </div>
+              <div id="resPpn" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-extrabold text-[10px]">BM</span>
+                <span class="text-[10px] font-bold text-slate-400">Masuk</span>
+              </div>
+              <div id="resBm" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">PPh</span>
+                <span class="text-[10px] font-bold text-slate-400">Ps. 22</span>
+              </div>
+              <div id="resPph" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
+            </div>
+          </div>
+
+          <!-- TARGET PATOKAN & AUTO-ADJUST 1-KLIK (Matching Reference Right-Side Card) -->
+          <section id="targetCard" class="bg-white rounded-[24px] p-6 border-2 border-slate-200/90 shadow-xs transition-colors">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <label for="targetPerKg" class="text-base font-extrabold text-slate-900">
+                Target Patokan / Kg
+              </label>
+              <span id="statusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
+                SET TARGET
+              </span>
+            </div>
+
+            <!-- Target Input -->
+            <div class="relative mb-4">
+              <span class="absolute left-3.5 top-3 text-sm font-extrabold text-slate-500">Rp</span>
+              <input type="number" id="targetPerKg" value="" placeholder="Misal: 80000" min="0" step="1000" oninput="calculate()"
+                class="field-input w-full rounded-xl pl-10 pr-14 py-2.5 text-base font-mono-num font-extrabold">
+              <span class="absolute right-3.5 top-3 text-xs font-extrabold text-slate-500">/ Kg</span>
+            </div>
+
+            <!-- Selisih Summary Box -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2 mb-5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-semibold">Target Total (<span id="lblTargetWeight">0</span> Kg)</span>
+                <span id="resTargetTotal" class="font-mono-num font-extrabold text-slate-900">Rp 0</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-semibold">Selisih Per Kilo</span>
+                <span id="resDiffPerKg" class="font-mono-num font-extrabold text-slate-800">Rp 0</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-semibold">Selisih Total Pungutan</span>
+                <span id="resDiffTotal" class="font-mono-num font-extrabold text-slate-800">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Auto-Adjust Action Rows (Inspired by Reference "What's New" Update List) -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">Penyesuaian Otomatis (1-Klik)</span>
+                <span class="text-[10px] font-bold text-slate-400">Auto-Sync Satuan</span>
+              </div>
+
+              <!-- Row A: Sesuaikan Total Invoice -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-bold text-slate-500 block">Sesuaikan Total Invoice</span>
+                    <span id="recInvoiceVal" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate block">-</span>
+                  </div>
+                </div>
+                <button type="button" onclick="applyRecommendedInvoice()" id="btnApplyInvoice" disabled
+                  class="px-3.5 py-2 rounded-xl bg-[#24384D] hover:bg-[#1a2938] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition shrink-0">
+                  Terapkan
+                </button>
+              </div>
+
+              <!-- Row B: Sesuaikan Berat Kotor -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-bold text-slate-500 block">Sesuaikan Berat Kotor</span>
+                    <span id="recWeightVal" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate block">-</span>
+                  </div>
+                </div>
+                <button type="button" onclick="applyRecommendedWeight()" id="btnApplyWeight" disabled
+                  class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 disabled:bg-slate-100 disabled:border-slate-200 disabled:text-slate-400 text-slate-800 text-xs font-bold transition shrink-0">
+                  Terapkan
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let priceInputMode = 'total'; // 'total' | 'unit'
+    let items = [
+      { id: 1, name: '', unitType: 'PCE', qty: '', unitPrice: '', totalPrice: '', bm: '', ppn: 11, pph: 2.5 }
+    ];
+    let nextId = 2;
+
+    let recommendedScaleFactor = 1;
+    let recommendedInvoice = 0;
+    let recommendedWeight = 0;
+
+    // Distinct, high-contrast category pills inspired by reference
+    const categoryStyles = [
+      { badge: 'bg-blue-100 text-blue-800 border-blue-200', pill: 'bg-blue-50 text-blue-900 border-blue-200' },
+      { badge: 'bg-rose-100 text-rose-800 border-rose-200', pill: 'bg-rose-50 text-rose-900 border-rose-200' },
+      { badge: 'bg-amber-100 text-amber-900 border-amber-200', pill: 'bg-amber-50 text-amber-900 border-amber-200' },
+      { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', pill: 'bg-emerald-50 text-emerald-900 border-emerald-200' }
+    ];
+
+    function setPriceMode(mode) {
+      priceInputMode = mode;
+      const btnTotal = document.getElementById('btnModeTotal');
+      const btnUnit = document.getElementById('btnModeUnit');
+
+      if (mode === 'total') {
+        btnTotal.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#24384D] text-white shadow-2xs';
+        btnUnit.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600 hover:text-slate-900';
+      } else {
+        btnUnit.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#24384D] text-white shadow-2xs';
+        btnTotal.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600 hover:text-slate-900';
+      }
+      renderItems();
+      calculate();
+    }
+
+    function setItemUnitType(id, unitType) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      item.unitType = unitType;
+      renderItems();
+      calculate();
+    }
+
+    function formatIDR(num) {
+      if (!isFinite(num)) return 'Rp 0';
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatSignedIDR(num) {
+      if (!isFinite(num) || Math.abs(num) < 1) return 'Rp 0';
+      const prefix = num > 0 ? '+' : '-';
+      return prefix + 'Rp ' + Math.round(Math.abs(num)).toLocaleString('id-ID');
+    }
+
+    function formatForeign(num, curr) {
+      if (curr === 'IDR') return formatIDR(num);
+      return curr + ' ' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function roundPrice(val, curr) {
+      if (val === '' || !isFinite(val)) return '';
+      return curr === 'IDR' ? Math.round(val) : Number(val.toFixed(2));
+    }
+
+    function roundUnit(val, curr) {
+      if (val === '' || !isFinite(val)) return '';
+      return curr === 'IDR' ? Math.round(val) : Number(val.toFixed(4));
+    }
+
+    function renderItems() {
+      const container = document.getElementById('itemsContainer');
+      const curr = document.getElementById('currency').value;
+      document.getElementById('itemCountBadge').textContent = items.length;
+
+      const isTotalMode = priceInputMode === 'total';
+
+      container.innerHTML = items.map((item, idx) => {
+        const style = categoryStyles[idx % categoryStyles.length];
+        const isKgm = item.unitType === 'KGM';
+        const unitLabelShort = isKgm ? 'kg' : 'pcs';
+
+        const qtyLabel = isKgm ? 'Berat Bersih (KGM)' : 'Qty (PCE)';
+        const qtyPlaceholder = isKgm ? '0.0' : '0';
+
+        const activePriceLabel = isTotalMode ? `Total Harga (${curr})` : `Harga / ${unitLabelShort} (${curr})`;
+        const activePriceValue = isTotalMode ? item.totalPrice : item.unitPrice;
+        const activePriceField = isTotalMode ? 'totalPrice' : 'unitPrice';
+
+        return `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 transition" data-id="${item.id}">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <span class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg border ${style.badge} shrink-0">
+                Seri ${idx + 1}
+              </span>
+              <input type="text" value="${escapeHtml(item.name)}" placeholder="${isKgm ? 'Mis. Phone Strap (360 pcs)' : 'Mis. Phone Case'}"
+                oninput="updateItemField(${item.id}, 'name', this.value)"
+                class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-[#24384D] focus:outline-none">
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <!-- Satuan CEISA Selector: PCE vs KGM -->
+              <div class="inline-flex items-center bg-white p-0.5 rounded-xl border border-slate-300" title="Satuan Barang di CEISA 4.0">
+                <button type="button" onclick="setItemUnitType(${item.id}, 'PCE')"
+                  class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${!isKgm ? 'bg-[#24384D] text-white' : 'text-slate-600 hover:text-slate-900'}">
+                  PCE
+                </button>
+                <button type="button" onclick="setItemUnitType(${item.id}, 'KGM')"
+                  class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${isKgm ? 'bg-[#24384D] text-white' : 'text-slate-600 hover:text-slate-900'}">
+                  KGM
+                </button>
+              </div>
+
+              ${items.length > 1 ? `
+                <button type="button" onclick="removeItem(${item.id})" title="Hapus seri"
+                  class="w-8 h-8 flex items-center justify-center bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-slate-300 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">${qtyLabel}</label>
+              <input type="number" id="inpQty_${item.id}" value="${item.qty}" placeholder="${qtyPlaceholder}" min="0.0001" step="any"
+                oninput="updateItemField(${item.id}, 'qty', this.value === '' ? '' : (parseFloat(this.value) || 0))"
+                class="w-full rounded-xl bg-white border border-slate-300 px-2.5 py-2 text-xs font-mono-num font-bold text-slate-900 focus:border-[#24384D] focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold text-[#24384D] mb-1">${activePriceLabel}</label>
+              <input type="number" id="inpPrice_${item.id}" value="${activePriceValue}" placeholder="0.00" min="0" step="any"
+                oninput="updateItemField(${item.id}, '${activePriceField}', this.value === '' ? '' : (parseFloat(this.value) || 0))"
+                class="w-full rounded-xl bg-white border-2 border-[#24384D]/35 px-2.5 py-2 text-xs font-mono-num font-extrabold text-slate-900 focus:border-[#24384D] focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">BM (%)</label>
+              <input type="number" value="${item.bm}" placeholder="0" min="0" max="200" step="any"
+                oninput="updateItemField(${item.id}, 'bm', this.value === '' ? '' : (parseFloat(this.value) || 0))"
+                class="w-full rounded-xl bg-white border border-slate-300 px-2.5 py-2 text-xs font-mono-num font-bold text-slate-900 focus:border-[#24384D] focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">PPN (%)</label>
+              <input type="number" value="${item.ppn}" placeholder="11" min="0" max="100" step="any"
+                oninput="updateItemField(${item.id}, 'ppn', this.value === '' ? '' : (parseFloat(this.value) || 0))"
+                class="w-full rounded-xl bg-white border border-slate-300 px-2.5 py-2 text-xs font-mono-num font-bold text-slate-900 focus:border-[#24384D] focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">PPh (%)</label>
+              <input type="number" value="${item.pph}" placeholder="2.5" min="0" max="100" step="any"
+                oninput="updateItemField(${item.id}, 'pph', this.value === '' ? '' : (parseFloat(this.value) || 0))"
+                class="w-full rounded-xl bg-white border border-slate-300 px-2.5 py-2 text-xs font-mono-num font-bold text-slate-900 focus:border-[#24384D] focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Highlighted Counterpart Price Pill + Tax Breakdown -->
+          <div class="mt-3 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div id="itemUnit_${item.id}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border ${style.pill} font-mono-num font-extrabold">
+              <span>${isTotalMode ? `Harga / ${unitLabelShort}: 0.00 ${curr}` : `Total Seri: 0.00 ${curr}`}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 font-mono-num bg-white px-3 py-1 rounded-lg text-slate-700 border border-slate-200" id="itemTax_${item.id}">
+              <span>BM Rp 0</span> • <span>PPN Rp 0</span> • <span>PPh Rp 0</span>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function updateItemField(id, field, val) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const curr = document.getElementById('currency').value;
+      item[field] = val;
+
+      const qtyNum = Number(item.qty) || 0;
+      const unitNum = Number(item.unitPrice) || 0;
+      const totNum = Number(item.totalPrice) || 0;
+
+      if (field === 'qty') {
+        if (priceInputMode === 'unit') {
+          item.totalPrice = (qtyNum > 0 && unitNum > 0) ? roundPrice(qtyNum * unitNum, curr) : '';
+        } else {
+          if (qtyNum > 0 && totNum > 0) {
+            item.unitPrice = roundUnit(totNum / qtyNum, curr);
+          } else if (qtyNum > 0 && unitNum > 0) {
+            item.totalPrice = roundPrice(qtyNum * unitNum, curr);
+            const priceInp = document.getElementById(`inpPrice_${id}`);
+            if (priceInp) priceInp.value = item.totalPrice;
+          }
+        }
+      } else if (field === 'unitPrice') {
+        item.totalPrice = (qtyNum > 0 && val !== '') ? roundPrice(qtyNum * unitNum, curr) : '';
+      } else if (field === 'totalPrice') {
+        item.unitPrice = (qtyNum > 0 && val !== '') ? roundUnit(totNum / qtyNum, curr) : '';
+      }
+
+      calculate();
+    }
+
+    function addItem() {
+      const last = items[items.length - 1];
+      items.push({
+        id: nextId++,
+        name: '',
+        unitType: 'PCE',
+        qty: '',
+        unitPrice: '',
+        totalPrice: '',
+        bm: last ? last.bm : '',
+        ppn: last ? last.ppn : 11,
+        pph: last ? last.pph : 2.5
+      });
+      renderItems();
+      calculate();
+    }
+
+    function removeItem(id) {
+      if (items.length <= 1) return;
+      items = items.filter(i => i.id !== id);
+      renderItems();
+      calculate();
+    }
+
+    function handleCurrencyChange() {
+      const curr = document.getElementById('currency').value;
+      const rateInput = document.getElementById('exchangeRate');
+      const kursNote = document.getElementById('kursNote');
+
+      document.querySelectorAll('.currLabel').forEach(el => el.textContent = curr);
+
+      if (curr === 'IDR') {
+        rateInput.value = 1;
+        rateInput.disabled = true;
+        rateInput.className = 'field-readonly w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold';
+        kursNote.textContent = 'IDR = 1';
+      } else {
+        rateInput.disabled = false;
+        if (rateInput.value === '1') rateInput.value = '';
+        rateInput.className = 'field-input w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold';
+        kursNote.textContent = 'Manual';
+      }
+      renderItems();
+      calculate();
+    }
+
+    function toggleAutoInvoice() {
+      const auto = document.getElementById('autoInvoice').checked;
+      const invInput = document.getElementById('invoiceTotal');
+      if (auto) {
+        invInput.readOnly = true;
+        invInput.className = 'field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      } else {
+        invInput.readOnly = false;
+        invInput.className = 'field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      }
+      calculate();
+    }
+
+    function toggleInsuranceMode() {
+      const auto = document.getElementById('autoInsurance').checked;
+      const insInput = document.getElementById('insurance');
+      if (auto) {
+        insInput.readOnly = true;
+        insInput.className = 'field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      } else {
+        insInput.readOnly = false;
+        insInput.className = 'field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      }
+      calculate();
+    }
+
+    function computeCeisaTaxes(itemList, invoiceVal, freightVal, insuranceVal, kurs) {
+      const sumGoodsPrice = itemList.reduce((acc, it) => acc + (Number(it.totalPrice) || 0), 0);
+      const cifForeignTotal = invoiceVal + freightVal + insuranceVal;
+      const cifIdrTotal = cifForeignTotal * kurs;
+
+      let totalBm = 0;
+      let totalPpn = 0;
+      let totalPph = 0;
+
+      const breakdown = itemList.map(it => {
+        const price = Number(it.totalPrice) || 0;
+        const ratio = sumGoodsPrice > 0 ? (price / sumGoodsPrice) : (1 / itemList.length);
+
+        const itemCifForeign = Number((cifForeignTotal * ratio).toFixed(2));
+        const itemCifIdr = Number((itemCifForeign * kurs).toFixed(2));
+
+        const bm = Math.round((itemCifIdr * ((Number(it.bm) || 0) / 100)) / 1000) * 1000;
+        const nilaiImpor = itemCifIdr + bm;
+
+        const ppn = Math.floor((nilaiImpor * ((Number(it.ppn) || 0) / 100)) / 10) * 10;
+        const pph = Math.floor((nilaiImpor * ((Number(it.pph) || 0) / 100)) / 10) * 10;
+
+        totalBm += bm;
+        totalPpn += ppn;
+        totalPph += pph;
+
+        return { id: it.id, itemCifForeign, itemCifIdr, bm, ppn, pph, subTotal: bm + ppn + pph };
+      });
+
+      return {
+        sumGoodsPrice,
+        cifForeignTotal,
+        cifIdrTotal,
+        totalBm,
+        totalPpn,
+        totalPph,
+        totalPungutan: totalBm + totalPpn + totalPph,
+        breakdown
+      };
+    }
+
+    function calculate() {
+      const curr = document.getElementById('currency').value;
+      const kurs = curr === 'IDR' ? 1 : (parseFloat(document.getElementById('exchangeRate').value) || 0);
+
+      const sumPce = items.filter(it => it.unitType !== 'KGM').reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+      const sumKgm = items.filter(it => it.unitType === 'KGM').reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+
+      const unitSummaryParts = [];
+      if (sumPce > 0) unitSummaryParts.push(`${sumPce.toLocaleString('id-ID')} pcs`);
+      if (sumKgm > 0) unitSummaryParts.push(`${sumKgm.toLocaleString('id-ID')} kg`);
+      document.getElementById('totalUnitSummary').textContent = unitSummaryParts.length > 0 ? unitSummaryParts.join(' + ') : '0 pcs';
+
+      const sumGoodsPrice = items.reduce((acc, it) => acc + (Number(it.totalPrice) || 0), 0);
+
+      const autoInv = document.getElementById('autoInvoice').checked;
+      let invoiceTotal = parseFloat(document.getElementById('invoiceTotal').value) || 0;
+      if (autoInv) {
+        invoiceTotal = sumGoodsPrice > 0 ? (curr === 'IDR' ? Math.round(sumGoodsPrice) : Number(sumGoodsPrice.toFixed(2))) : 0;
+        document.getElementById('invoiceTotal').value = sumGoodsPrice > 0 ? invoiceTotal : '';
+      }
+
+      const warnEl = document.getElementById('invoiceMismatchWarn');
+      if (!autoInv && Math.abs(invoiceTotal - sumGoodsPrice) > 0.01) {
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const freight = parseFloat(document.getElementById('freight').value) || 0;
+
+      const autoIns = document.getElementById('autoInsurance').checked;
+      let insurance = parseFloat(document.getElementById('insurance').value) || 0;
+      if (autoIns) {
+        const baseIns = invoiceTotal + freight;
+        insurance = baseIns > 0 ? Number((baseIns * 0.005).toFixed(curr === 'IDR' ? 0 : 2)) : 0;
+        document.getElementById('insurance').value = baseIns > 0 ? insurance : '';
+      }
+
+      const grossWeight = parseFloat(document.getElementById('grossWeight').value) || 0;
+      const res = computeCeisaTaxes(items, invoiceTotal, freight, insurance, kurs);
+
+      res.breakdown.forEach(b => {
+        const item = items.find(i => i.id === b.id);
+        const unitEl = document.getElementById(`itemUnit_${b.id}`);
+        const taxEl = document.getElementById(`itemTax_${b.id}`);
+        if (unitEl && item) {
+          const isKgm = item.unitType === 'KGM';
+          const unitLabelShort = isKgm ? 'kg' : 'pcs';
+          const qtyNum = Number(item.qty) || 0;
+          const totNum = Number(item.totalPrice) || 0;
+          const unitNum = qtyNum > 0 ? (totNum / qtyNum) : (Number(item.unitPrice) || 0);
+
+          if (priceInputMode === 'total') {
+            const formattedUnit = curr === 'IDR'
+              ? `Rp ${Math.round(unitNum).toLocaleString('id-ID')}`
+              : `${unitNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${curr}`;
+            unitEl.innerHTML = `<span>Harga / ${unitLabelShort}: <strong>${formattedUnit}</strong></span>`;
+          } else {
+            const formattedTot = curr === 'IDR'
+              ? `Rp ${Math.round(totNum).toLocaleString('id-ID')}`
+              : `${totNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curr}`;
+            unitEl.innerHTML = `<span>Total Seri: <strong>${formattedTot}</strong></span>`;
+          }
+        }
+        if (taxEl) {
+          taxEl.innerHTML = `
+            <span>BM <strong class="text-slate-900">${formatIDR(b.bm)}</strong></span> •
+            <span>PPN <strong class="text-slate-900">${formatIDR(b.ppn)}</strong></span> •
+            <span>PPh <strong class="text-slate-900">${formatIDR(b.pph)}</strong></span>
+          `;
+        }
+      });
+
+      const cifText = `CIF: ${res.cifForeignTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curr}`;
+      document.getElementById('cifBadge').textContent = cifText;
+      document.getElementById('navCifPill').textContent = cifText;
+      document.getElementById('navNdpbmPill').textContent = `NDPBM: ${formatIDR(res.cifIdrTotal)}`;
+
+      document.getElementById('lblWeight').textContent = grossWeight;
+      document.getElementById('lblTargetWeight').textContent = grossWeight;
+
+      document.getElementById('resPpn').textContent = formatIDR(res.totalPpn);
+      document.getElementById('resBm').textContent = formatIDR(res.totalBm);
+      document.getElementById('resPph').textContent = formatIDR(res.totalPph);
+      document.getElementById('resTotalPungutan').textContent = formatIDR(res.totalPungutan);
+
+      const perKg = grossWeight > 0 ? res.totalPungutan / grossWeight : 0;
+      document.getElementById('resPerKg').textContent = formatIDR(perKg);
+
+      // Target Analysis
+      const targetPerKg = parseFloat(document.getElementById('targetPerKg').value) || 0;
+      const targetTotalPungutan = targetPerKg * grossWeight;
+      const diffPerKg = perKg - targetPerKg;
+      const diffTotal = res.totalPungutan - targetTotalPungutan;
+
+      document.getElementById('resTargetTotal').textContent = formatIDR(targetTotalPungutan);
+      document.getElementById('resDiffPerKg').textContent = formatSignedIDR(diffPerKg) + ' / Kg';
+      document.getElementById('resDiffTotal').textContent = formatSignedIDR(diffTotal);
+
+      const targetCard = document.getElementById('targetCard');
+      const statusBadge = document.getElementById('statusBadge');
+      const diffPerKgEl = document.getElementById('resDiffPerKg');
+      const diffTotalEl = document.getElementById('resDiffTotal');
+
+      const isMatch = targetPerKg > 0 && grossWeight > 0 && Math.abs(diffPerKg) <= 50;
+
+      if (targetPerKg <= 0 || grossWeight <= 0) {
+        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-slate-200/90 shadow-xs transition-colors';
+        statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200';
+        statusBadge.textContent = 'SET TARGET';
+        diffPerKgEl.className = 'font-mono-num font-extrabold text-slate-800';
+        diffTotalEl.className = 'font-mono-num font-extrabold text-slate-800';
+      } else if (isMatch) {
+        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-emerald-500 shadow-sm transition-colors';
+        statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        statusBadge.textContent = 'PAS / SESUAI';
+        diffPerKgEl.className = 'font-mono-num font-extrabold text-emerald-700';
+        diffTotalEl.className = 'font-mono-num font-extrabold text-emerald-700';
+      } else if (diffPerKg < 0) {
+        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-amber-500 shadow-sm transition-colors';
+        statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
+        statusBadge.textContent = 'KEKURANGAN';
+        diffPerKgEl.className = 'font-mono-num font-extrabold text-amber-700';
+        diffTotalEl.className = 'font-mono-num font-extrabold text-amber-700';
+      } else {
+        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-rose-500 shadow-sm transition-colors';
+        statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300';
+        statusBadge.textContent = 'KELEBIHAN';
+        diffPerKgEl.className = 'font-mono-num font-extrabold text-rose-700';
+        diffTotalEl.className = 'font-mono-num font-extrabold text-rose-700';
+      }
+
+      computeRecommendations(targetPerKg, targetTotalPungutan, res.totalPungutan, invoiceTotal, freight, grossWeight, kurs, autoIns, insurance, curr);
+    }
+
+    function computeRecommendations(targetPerKg, targetTotal, currentTotal, currentInvoice, freight, grossWeight, kurs, autoIns, fixedIns, curr) {
+      const btnInv = document.getElementById('btnApplyInvoice');
+      const btnWgt = document.getElementById('btnApplyWeight');
+      const recInvEl = document.getElementById('recInvoiceVal');
+      const recWgtEl = document.getElementById('recWeightVal');
+
+      if (targetPerKg > 0 && grossWeight > 0 && kurs > 0 && currentInvoice > 0) {
+        let low = 0;
+        let high = Math.max(currentInvoice * 5, (targetTotal / kurs) * 20);
+        for (let i = 0; i < 45; i++) {
+          const mid = (low + high) / 2;
+          const ins = autoIns ? Number(((mid + freight) * 0.005).toFixed(curr === 'IDR' ? 0 : 2)) : fixedIns;
+          const testTotal = computeCeisaTaxes(items, mid, freight, ins, kurs).totalPungutan;
+          if (testTotal < targetTotal) low = mid;
+          else high = mid;
+        }
+        const bestInv = (low + high) / 2;
+        recommendedInvoice = curr === 'IDR' ? Math.round(bestInv) : Number(bestInv.toFixed(2));
+        recommendedScaleFactor = currentInvoice > 0 ? (recommendedInvoice / currentInvoice) : 1;
+
+        recInvEl.textContent = formatForeign(recommendedInvoice, curr);
+        btnInv.disabled = false;
+      } else {
+        recommendedInvoice = 0;
+        recommendedScaleFactor = 1;
+        recInvEl.textContent = '-';
+        btnInv.disabled = true;
+      }
+
+      if (targetPerKg > 0 && currentTotal > 0) {
+        recommendedWeight = Number((currentTotal / targetPerKg).toFixed(2));
+        recWgtEl.textContent = `${recommendedWeight.toLocaleString('id-ID')} Kg`;
+        btnWgt.disabled = false;
+      } else {
+        recommendedWeight = 0;
+        recWgtEl.textContent = '-';
+        btnWgt.disabled = true;
+      }
+    }
+
+    function applyRecommendedInvoice() {
+      if (recommendedInvoice <= 0) return;
+      const curr = document.getElementById('currency').value;
+      const autoInv = document.getElementById('autoInvoice').checked;
+
+      if (autoInv) {
+        let runningSum = 0;
+        items.forEach((it, index) => {
+          const priceNum = Number(it.totalPrice) || 0;
+          const qtyNum = Number(it.qty) || 0;
+          if (index === items.length - 1) {
+            const remainder = Math.max(0, recommendedInvoice - runningSum);
+            it.totalPrice = roundPrice(remainder, curr);
+          } else {
+            const scaled = priceNum * recommendedScaleFactor;
+            it.totalPrice = roundPrice(scaled, curr);
+            runningSum += it.totalPrice;
+          }
+          it.unitPrice = qtyNum > 0 ? roundUnit(it.totalPrice / qtyNum, curr) : '';
+        });
+        renderItems();
+      } else {
+        document.getElementById('invoiceTotal').value = recommendedInvoice;
+      }
+      calculate();
+    }
+
+    function applyRecommendedWeight() {
+      if (recommendedWeight <= 0) return;
+      document.getElementById('grossWeight').value = recommendedWeight;
+      calculate();
+    }
+
+    function resetForm() {
+      items = [
+        { id: 1, name: '', unitType: 'PCE', qty: '', unitPrice: '', totalPrice: '', bm: '', ppn: 11, pph: 2.5 }
+      ];
+      nextId = 2;
+      document.getElementById('currency').value = 'CNY';
+      document.getElementById('exchangeRate').value = '';
+      handleCurrencyChange();
+      document.getElementById('autoInvoice').checked = true;
+      toggleAutoInvoice();
+      document.getElementById('invoiceTotal').value = '';
+      document.getElementById('freight').value = '';
+      document.getElementById('autoInsurance').checked = true;
+      toggleInsuranceMode();
+      document.getElementById('insurance').value = '';
+      document.getElementById('grossWeight').value = '';
+      document.getElementById('targetPerKg').value = '';
+      renderItems();
+      calculate();
+    }
+
+    function copySummary() {
+      const curr = document.getElementById('currency').value;
+      const kurs = document.getElementById('exchangeRate').value || '0';
+      const inv = document.getElementById('invoiceTotal').value || '0';
+      const ins = document.getElementById('insurance').value || '0';
+      const wgt = document.getElementById('grossWeight').value || '0';
+      const unitSummary = document.getElementById('totalUnitSummary').textContent;
+      const ppn = document.getElementById('resPpn').textContent;
+      const bm = document.getElementById('resBm').textContent;
+      const pph = document.getElementById('resPph').textContent;
+      const tot = document.getElementById('resTotalPungutan').textContent;
+      const perKg = document.getElementById('resPerKg').textContent;
+      const target = formatIDR(parseFloat(document.getElementById('targetPerKg').value) || 0);
+      const status = document.getElementById('statusBadge').textContent;
+
+      const itemLines = items.map((it, idx) => {
+        const unitShort = it.unitType === 'KGM' ? 'kg' : 'pcs';
+        const qty = Number(it.qty) || 0;
+        const totP = Number(it.totalPrice) || 0;
+        const unitP = qty > 0 ? (totP / qty) : (Number(it.unitPrice) || 0);
+        return `  Seri ${idx + 1}. ${it.name || 'Barang'} (${qty} ${unitShort} @ ${unitP.toFixed(4)} ${curr}/${unitShort}) = ${totP.toLocaleString('en-US', { minimumFractionDigits: 2 })} ${curr} [BM ${Number(it.bm) || 0}% | PPN ${Number(it.ppn) || 0}% | PPh ${Number(it.pph) || 0}%]`;
+      }).join('\n');
+
+      const text = [
+        `=== SIMULASI PUNGUTAN CEISA 4.0 (BC 2.0) ===`,
+        `Valuta: ${curr} | Kurs NDPBM: Rp ${kurs}`,
+        `Total Invoice: ${Number(inv).toLocaleString('en-US', { minimumFractionDigits: 2 })} ${curr} | Asuransi: ${ins} ${curr}`,
+        `Berat Kotor: ${wgt} Kg | Total Jumlah: ${unitSummary}`,
+        `Detail Seri Barang:`,
+        itemLines,
+        `------------------------------------`,
+        `PPN Impor: ${ppn}`,
+        `Bea Masuk (BM): ${bm}`,
+        `PPh Pasal 22: ${pph}`,
+        `TOTAL PUNGUTAN: ${tot}`,
+        `------------------------------------`,
+        `Harga Per Kilo: ${perKg} / Kg`,
+        `Target Patokan: ${target} / Kg (${status})`
+      ].join('\n');
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('btnCopy');
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<span>Tersalin!</span>`;
+        btn.classList.replace('bg-[#24384D]', 'bg-emerald-600');
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          btn.classList.replace('bg-emerald-600', 'bg-[#24384D]');
+        }, 1800);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      handleCurrencyChange();
+      renderItems();
+      calculate();
+    });
+  </script>
+</body>
+</html>
