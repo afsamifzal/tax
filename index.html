@@ -633,11 +633,15 @@
       }
     }
 
-    function deleteSession(event, id) {
+    async function deleteSession(event, id) {
       event.stopPropagation();
       if (sessions.length <= 1) return;
       const idx = sessions.findIndex(s => s.id === id);
       if (idx === -1) return;
+
+      // Batalkan auto-save tertunda supaya sesi yang dihapus nggak ke-upsert ulang
+      clearTimeout(saveTimer);
+
       sessions.splice(idx, 1);
 
       if (activeSessionId === id) {
@@ -645,9 +649,12 @@
         loadSessionIntoUI(nextSes.id);
       } else {
         renderSessionSidebar();
-        saveSessionsToStorage();
       }
-      sb.from('ceisa_sessions').delete().eq('id', id);
+
+      const { error } = await sb.from('ceisa_sessions').delete().eq('id', id);
+      if (error) {
+        console.error('Gagal hapus sesi di Supabase:', error);
+      }
     }
 
     function renderSessionSidebar() {
