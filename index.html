@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BerapaNyak? — Simulasi Pungutan CEISA 4.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
@@ -17,11 +18,9 @@
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
-    /* Deep Slate-Teal Hero Banner inspired by reference */
     .hero-slate-banner {
       background: linear-gradient(135deg, #24384D 0%, #33506E 55%, #3E6385 100%);
     }
-    /* Crisp Input Styling so fields never blend into white cards */
     .field-input {
       background-color: #F1F5F9;
       border: 1.5px solid #CBD5E1;
@@ -43,27 +42,41 @@
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 0.7;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen py-4 px-3 sm:px-6 lg:px-8 flex justify-center items-start selection:bg-[#2B4865] selection:text-white">
 
-  <!-- Main App Shell (Slim Left Sidebar + Crisp White Workspace) -->
-  <div class="w-full max-w-[1360px] bg-white rounded-[30px] shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border border-slate-200/90 flex overflow-hidden">
+  <!-- Main App Shell -->
+  <div class="w-full max-w-[1360px] bg-white rounded-[30px] shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border border-slate-200/90 flex overflow-hidden min-h-[760px]">
 
-    <!-- Slim Left Sidebar (Matching Reference Left Rail) -->
-    <aside class="hidden md:flex flex-col items-center justify-between w-[76px] bg-white border-r border-slate-200/80 py-7 shrink-0">
-      <div class="flex flex-col items-center gap-8">
-        <!-- Bold Navy Brand Monogram -->
-        <div class="w-11 h-11 rounded-2xl bg-[#24384D] text-white flex items-center justify-center font-extrabold text-xl tracking-tighter shadow-sm select-none">
+    <!-- Slim Left Sidebar (Gemini-style vertical session stack) -->
+    <aside class="flex flex-col items-center justify-between w-[76px] bg-white border-r border-slate-200/80 py-6 shrink-0">
+      <div class="flex flex-col items-center gap-4 w-full flex-1 min-h-0">
+        <!-- Brand Logo -->
+        <div class="w-11 h-11 rounded-2xl bg-[#24384D] text-white flex items-center justify-center font-extrabold text-xl tracking-tighter shadow-sm select-none shrink-0">
           BN
         </div>
 
-      <!-- Bottom Reset Button -->
-      <button type="button" onclick="resetForm()" title="Kosongkan Form"
-        class="flex flex-col items-center gap-1 text-slate-400 hover:text-rose-600 transition">
+        <!-- New Session (+) Button -->
+        <button type="button" onclick="createNewSession()" title="Sesi Baru"
+          class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-[#24384D] text-[#24384D] hover:text-white border border-dashed border-slate-300 hover:border-[#24384D] flex items-center justify-center transition shrink-0 shadow-2xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+        </button>
+
+        <div class="w-8 h-px bg-slate-200/90 shrink-0"></div>
+
+        <!-- Stacked Session List (Newest/recently edited on top, oldest stacked below) -->
+        <div id="sessionSidebarList" class="flex flex-col items-center gap-2.5 w-full px-2 overflow-y-auto flex-1 min-h-0 pb-2"></div>
+      </div>
+
+      <!-- Bottom Reset Button (Resets active session only) -->
+      <button type="button" onclick="resetForm()" title="Kosongkan Sesi Aktif"
+        class="flex flex-col items-center gap-1 text-slate-400 hover:text-rose-600 transition pt-3 border-t border-slate-100 w-full shrink-0">
         <div class="w-10 h-10 rounded-xl hover:bg-rose-50 flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -76,13 +89,12 @@
     <!-- Main Workspace Content -->
     <div class="flex-1 bg-[#F8FAFC] p-5 sm:p-7 lg:p-8 min-w-0">
 
-      <!-- Top Bar (Status Search-Style Pill + User/Action Controls) -->
+      <!-- Top Bar -->
       <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <!-- Left Status Pill -->
         <div class="flex flex-wrap items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#24384D]">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Server is up!
+            <span id="activeSessionNameLabel">Sesi 1</span>
           </span>
           <span class="text-slate-300">|</span>
           <span id="navCifPill" class="text-xs font-mono-num font-bold text-slate-700">CIF: 0.00 CNY</span>
@@ -90,8 +102,13 @@
           <span id="navNdpbmPill" class="text-xs font-mono-num font-extrabold text-[#2B4865]">NDPBM: Rp 0</span>
         </div>
 
-        <!-- Right Action Buttons -->
         <div class="flex items-center gap-2.5">
+          <button type="button" onclick="renameSession(activeSessionId)"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Ganti Nama
+          </button>
+
           <button type="button" onclick="resetForm()"
             class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -106,16 +123,10 @@
         </div>
       </header>
 
-      <!-- =================================================================== -->
-      <!-- STRICT LEFT-TO-RIGHT FLOW GRID                                      -->
-      <!-- LEFT (7 Cols): Step 1 -> Step 2 Inputs                              -->
-      <!-- RIGHT (5 Cols): Sticky Output Banner, Taxes & Target Auto-Adjust    -->
-      <!-- =================================================================== -->
+      <!-- LEFT-TO-RIGHT FLOW GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- =============================================================== -->
-        <!-- LEFT COLUMN: STEP 1 & STEP 2 INPUTS (7 Cols)                    -->
-        <!-- =============================================================== -->
+        <!-- LEFT COLUMN: STEP 1 & STEP 2 INPUTS (7 Cols) -->
         <div class="lg:col-span-7 space-y-6">
 
           <!-- STEP 1: KOMPONEN BIAYA & KURS -->
@@ -135,7 +146,6 @@
               </span>
             </div>
 
-            <!-- Row 1: Valuta, Kurs KMK, Berat Kotor -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Valuta (Mata Uang)</label>
@@ -171,7 +181,6 @@
               </div>
             </div>
 
-            <!-- Row 2: Invoice, Freight, Asuransi, Total Jumlah -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-4 border-t border-slate-100">
               <div>
                 <div class="flex items-center justify-between mb-1.5">
@@ -234,7 +243,6 @@
                 </div>
               </div>
 
-              <!-- Mode Input Harga Toggle + Tambah Barang -->
               <div class="flex flex-wrap items-center gap-2.5">
                 <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Mode input harga">
                   <button type="button" id="btnModeTotal" onclick="setPriceMode('total')"
@@ -260,12 +268,10 @@
 
         </div>
 
-        <!-- =============================================================== -->
-        <!-- RIGHT COLUMN: OUTPUTS, RINCIAN & TARGET/KG (5 Cols - STICKY)    -->
-        <!-- =============================================================== -->
+        <!-- RIGHT COLUMN: OUTPUTS, RINCIAN & TARGET/KG (5 Cols - STICKY) -->
         <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
 
-          <!-- HERO SLATE-TEAL OUTPUT BANNER (Matching Reference Dark Top Banner) -->
+          <!-- HERO SLATE-TEAL OUTPUT BANNER -->
           <section class="hero-slate-banner text-white rounded-[24px] p-6 shadow-lg shadow-slate-900/10 relative overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-200">
@@ -287,7 +293,7 @@
             </div>
           </section>
 
-          <!-- RINCIAN PPN, BM, PPh (High-Contrast White Cards) -->
+          <!-- RINCIAN PPN, BM, PPh -->
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
               <div class="flex items-center justify-between mb-1.5">
@@ -314,7 +320,7 @@
             </div>
           </div>
 
-          <!-- TARGET PATOKAN & AUTO-ADJUST 1-KLIK (Matching Reference Right-Side Card) -->
+          <!-- TARGET PATOKAN & AUTO-ADJUST -->
           <section id="targetCard" class="bg-white rounded-[24px] p-6 border-2 border-slate-200/90 shadow-xs transition-colors">
             <div class="flex items-center justify-between gap-2 mb-4">
               <label for="targetPerKg" class="text-base font-extrabold text-slate-900">
@@ -325,7 +331,6 @@
               </span>
             </div>
 
-            <!-- Target Input -->
             <div class="relative mb-4">
               <span class="absolute left-3.5 top-3 text-sm font-extrabold text-slate-500">Rp</span>
               <input type="number" id="targetPerKg" value="" placeholder="Misal: 80000" min="0" step="1000" oninput="calculate()"
@@ -333,7 +338,6 @@
               <span class="absolute right-3.5 top-3 text-xs font-extrabold text-slate-500">/ Kg</span>
             </div>
 
-            <!-- Selisih Summary Box -->
             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2 mb-5 text-xs">
               <div class="flex items-center justify-between">
                 <span class="text-slate-600 font-semibold">Target Total (<span id="lblTargetWeight">0</span> Kg)</span>
@@ -349,14 +353,12 @@
               </div>
             </div>
 
-            <!-- Auto-Adjust Action Rows (Inspired by Reference "What's New" Update List) -->
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-slate-800">Penyesuaian Otomatis (1-Klik)</span>
                 <span class="text-[10px] font-bold text-slate-400">Auto-Sync Satuan</span>
               </div>
 
-              <!-- Row A: Sesuaikan Total Invoice -->
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -373,7 +375,6 @@
                 </button>
               </div>
 
-              <!-- Row B: Sesuaikan Berat Kotor -->
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
@@ -399,17 +400,23 @@
   </div>
 
   <script>
-    let priceInputMode = 'total'; // 'total' | 'unit'
-    let items = [
-      { id: 1, name: '', unitType: 'PCE', qty: '', unitPrice: '', totalPrice: '', bm: '', ppn: 11, pph: 2.5 }
-    ];
+    const SUPABASE_URL = 'https://wklimgcxbwejmzqfrjal.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_NyQJPDVQ8IfqQtnAKzYcbw_yIFrKMaf';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let saveTimer = null;
+
+    let sessions = [];
+    let activeSessionId = null;
+    let isLoadingSession = false;
+
+    let priceInputMode = 'total';
+    let items = [];
     let nextId = 2;
 
     let recommendedScaleFactor = 1;
     let recommendedInvoice = 0;
     let recommendedWeight = 0;
 
-    // Distinct, high-contrast category pills inspired by reference
     const categoryStyles = [
       { badge: 'bg-blue-100 text-blue-800 border-blue-200', pill: 'bg-blue-50 text-blue-900 border-blue-200' },
       { badge: 'bg-rose-100 text-rose-800 border-rose-200', pill: 'bg-rose-50 text-rose-900 border-rose-200' },
@@ -417,18 +424,325 @@
       { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', pill: 'bg-emerald-50 text-emerald-900 border-emerald-200' }
     ];
 
-    function setPriceMode(mode) {
-      priceInputMode = mode;
+    // =========================================================================
+    // SESSION MANAGEMENT (Vertical Sidebar Stack - Bump on Edit Only)
+    // =========================================================================
+    function createEmptySessionObject(name) {
+      return {
+        id: 'ses_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: name || `Sesi ${sessions.length + 1}`,
+        currency: 'CNY',
+        exchangeRate: '',
+        grossWeight: '',
+        autoInvoice: true,
+        invoiceTotal: '',
+        freight: '',
+        autoInsurance: true,
+        insurance: '',
+        targetPerKg: '',
+        priceInputMode: 'total',
+        items: [
+          { id: 1, name: '', unitType: 'PCE', qty: '', unitPrice: '', totalPrice: '', bm: '', ppn: 11, pph: 2.5 }
+        ],
+        nextId: 2
+      };
+    }
+
+    function getSessionShortLabel(name) {
+      const clean = (name || '').trim();
+      if (!clean) return 'S1';
+      const sesiMatch = clean.match(/^sesi\s*(\d+)$/i);
+      if (sesiMatch) return 'S' + sesiMatch[1];
+      const words = clean.split(/\s+/);
+      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    async function loadSessionsFromStorage() {
+      try {
+        const { data, error } = await sb
+          .from('ceisa_sessions')
+          .select('*')
+          .order('updated_at', { ascending: false });
+
+        if (!error && data && data.length > 0) {
+          sessions = data.map(row => ({
+            ...row.data,
+            id: row.id,
+            name: row.name
+          }));
+          activeSessionId = sessions[0].id;
+          return;
+        }
+      } catch (e) {
+        console.warn('Gagal load dari Supabase:', e);
+      }
+
+      const first = createEmptySessionObject('Sesi 1');
+      sessions = [first];
+      activeSessionId = first.id;
+      await upsertSessionToSupabase(first);
+    }
+
+    async function upsertSessionToSupabase(ses) {
+      if (!ses) return;
+      try {
+        await sb.from('ceisa_sessions').upsert({
+          id: ses.id,
+          name: ses.name,
+          data: ses,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {
+        console.warn('Gagal simpan ke Supabase:', e);
+      }
+    }
+
+    function saveSessionsToStorage() {
+      const ses = sessions.find(s => s.id === activeSessionId);
+      if (!ses) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        upsertSessionToSupabase(ses);
+      }, 500);
+    }
+
+    function saveCurrentSessionState() {
+      if (isLoadingSession) return;
+      const idx = sessions.findIndex(s => s.id === activeSessionId);
+      if (idx === -1) return;
+      const ses = sessions[idx];
+
+      // Simpan snapshot data lama untuk dibandingkan
+      const prevSnapshot = JSON.stringify({
+        currency: ses.currency,
+        exchangeRate: ses.exchangeRate,
+        grossWeight: ses.grossWeight,
+        autoInvoice: ses.autoInvoice,
+        invoiceTotal: ses.invoiceTotal,
+        freight: ses.freight,
+        autoInsurance: ses.autoInsurance,
+        insurance: ses.insurance,
+        targetPerKg: ses.targetPerKg,
+        priceInputMode: ses.priceInputMode,
+        items: ses.items
+      });
+
+      // Ambil nilai terbaru dari UI
+      ses.currency = document.getElementById('currency').value;
+      ses.exchangeRate = document.getElementById('exchangeRate').value;
+      ses.grossWeight = document.getElementById('grossWeight').value;
+      ses.autoInvoice = document.getElementById('autoInvoice').checked;
+      ses.invoiceTotal = document.getElementById('invoiceTotal').value;
+      ses.freight = document.getElementById('freight').value;
+      ses.autoInsurance = document.getElementById('autoInsurance').checked;
+      ses.insurance = document.getElementById('insurance').value;
+      ses.targetPerKg = document.getElementById('targetPerKg').value;
+      ses.priceInputMode = priceInputMode;
+      ses.items = JSON.parse(JSON.stringify(items));
+      ses.nextId = nextId;
+
+      const newSnapshot = JSON.stringify({
+        currency: ses.currency,
+        exchangeRate: ses.exchangeRate,
+        grossWeight: ses.grossWeight,
+        autoInvoice: ses.autoInvoice,
+        invoiceTotal: ses.invoiceTotal,
+        freight: ses.freight,
+        autoInsurance: ses.autoInsurance,
+        insurance: ses.insurance,
+        targetPerKg: ses.targetPerKg,
+        priceInputMode: ses.priceInputMode,
+        items: ses.items
+      });
+
+      // Hanya naikkan ke paling atas jika ada perubahan isi data
+      if (prevSnapshot !== newSnapshot && idx > 0) {
+        sessions.splice(idx, 1);
+        sessions.unshift(ses);
+        renderSessionSidebar();
+      }
+
+      saveSessionsToStorage();
+    }
+
+    function loadSessionIntoUI(id) {
+      const idx = sessions.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      const ses = sessions[idx];
+
+      isLoadingSession = true;
+      activeSessionId = ses.id;
+
+      priceInputMode = ses.priceInputMode || 'total';
+      items = Array.isArray(ses.items) && ses.items.length > 0
+        ? JSON.parse(JSON.stringify(ses.items))
+        : [{ id: 1, name: '', unitType: 'PCE', qty: '', unitPrice: '', totalPrice: '', bm: '', ppn: 11, pph: 2.5 }];
+      nextId = ses.nextId || (Math.max(...items.map(i => i.id), 1) + 1);
+
+      document.getElementById('currency').value = ses.currency || 'CNY';
+      document.getElementById('exchangeRate').value = ses.exchangeRate ?? '';
+      document.getElementById('grossWeight').value = ses.grossWeight ?? '';
+      document.getElementById('autoInvoice').checked = ses.autoInvoice !== false;
+      document.getElementById('invoiceTotal').value = ses.invoiceTotal ?? '';
+      document.getElementById('freight').value = ses.freight ?? '';
+      document.getElementById('autoInsurance').checked = ses.autoInsurance !== false;
+      document.getElementById('insurance').value = ses.insurance ?? '';
+      document.getElementById('targetPerKg').value = ses.targetPerKg ?? '';
+
+      document.getElementById('activeSessionNameLabel').textContent = ses.name;
+
+      applyCurrencyUIOnly();
+      applyAutoInvoiceUIOnly();
+      applyInsuranceUIOnly();
+      applyPriceModeUIOnly();
+
+      renderSessionSidebar();
+      renderItems();
+      isLoadingSession = false;
+      calculate();
+      saveSessionsToStorage();
+    }
+
+    function createNewSession() {
+      saveCurrentSessionState();
+      const newNum = sessions.length + 1;
+      const newSes = createEmptySessionObject(`Sesi ${newNum}`);
+      sessions.unshift(newSes);
+      loadSessionIntoUI(newSes.id);
+    }
+
+    function switchSession(id) {
+      if (id === activeSessionId) return;
+      saveCurrentSessionState();
+      loadSessionIntoUI(id);
+    }
+
+    function renameSession(id) {
+      const ses = sessions.find(s => s.id === id);
+      if (!ses) return;
+      const newName = prompt('Ganti nama sesi:', ses.name);
+      if (newName !== null && newName.trim() !== '') {
+        ses.name = newName.trim();
+        if (ses.id === activeSessionId) {
+          document.getElementById('activeSessionNameLabel').textContent = ses.name;
+        }
+        renderSessionSidebar();
+        saveSessionsToStorage();
+        upsertSessionToSupabase(ses);
+      }
+    }
+
+    function deleteSession(event, id) {
+      event.stopPropagation();
+      if (sessions.length <= 1) return;
+      const idx = sessions.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      sessions.splice(idx, 1);
+
+      if (activeSessionId === id) {
+        const nextSes = sessions[Math.min(idx, sessions.length - 1)];
+        loadSessionIntoUI(nextSes.id);
+      } else {
+        renderSessionSidebar();
+        saveSessionsToStorage();
+      }
+      sb.from('ceisa_sessions').delete().eq('id', id);
+    }
+
+    function renderSessionSidebar() {
+      const container = document.getElementById('sessionSidebarList');
+      container.innerHTML = sessions.map(ses => {
+        const isActive = ses.id === activeSessionId;
+        const shortLabel = getSessionShortLabel(ses.name);
+        return `
+          <div class="relative group w-full flex justify-center">
+            <button type="button"
+              onclick="switchSession('${ses.id}')"
+              ondblclick="renameSession('${ses.id}')"
+              title="${escapeHtml(ses.name)} (Double-click untuk ganti nama)"
+              class="w-11 h-11 rounded-xl flex items-center justify-center text-xs font-extrabold transition select-none border ${
+                isActive
+                  ? 'bg-[#24384D] text-white border-[#24384D] shadow-sm'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+              }">
+              ${escapeHtml(shortLabel)}
+            </button>
+            ${sessions.length > 1 ? `
+              <button type="button" onclick="deleteSession(event, '${ses.id}')" title="Hapus ${escapeHtml(ses.name)}"
+                class="opacity-0 group-hover:opacity-100 absolute -top-1 -right-0.5 w-4 h-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-sm transition">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // UI HELPERS
+    // =========================================================================
+    function applyPriceModeUIOnly() {
       const btnTotal = document.getElementById('btnModeTotal');
       const btnUnit = document.getElementById('btnModeUnit');
-
-      if (mode === 'total') {
+      if (priceInputMode === 'total') {
         btnTotal.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#24384D] text-white shadow-2xs';
         btnUnit.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600 hover:text-slate-900';
       } else {
         btnUnit.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#24384D] text-white shadow-2xs';
         btnTotal.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600 hover:text-slate-900';
       }
+    }
+
+    function applyCurrencyUIOnly() {
+      const curr = document.getElementById('currency').value;
+      const rateInput = document.getElementById('exchangeRate');
+      const kursNote = document.getElementById('kursNote');
+
+      document.querySelectorAll('.currLabel').forEach(el => el.textContent = curr);
+
+      if (curr === 'IDR') {
+        rateInput.value = 1;
+        rateInput.disabled = true;
+        rateInput.className = 'field-readonly w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold';
+        kursNote.textContent = 'IDR = 1';
+      } else {
+        rateInput.disabled = false;
+        rateInput.className = 'field-input w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold';
+        kursNote.textContent = 'Manual';
+      }
+    }
+
+    function applyAutoInvoiceUIOnly() {
+      const auto = document.getElementById('autoInvoice').checked;
+      const invInput = document.getElementById('invoiceTotal');
+      if (auto) {
+        invInput.readOnly = true;
+        invInput.className = 'field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      } else {
+        invInput.readOnly = false;
+        invInput.className = 'field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      }
+    }
+
+    function applyInsuranceUIOnly() {
+      const auto = document.getElementById('autoInsurance').checked;
+      const insInput = document.getElementById('insurance');
+      if (auto) {
+        insInput.readOnly = true;
+        insInput.className = 'field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      } else {
+        insInput.readOnly = false;
+        insInput.className = 'field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
+      }
+    }
+
+    // =========================================================================
+    // CORE APP LOGIC
+    // =========================================================================
+    function setPriceMode(mode) {
+      priceInputMode = mode;
+      applyPriceModeUIOnly();
       renderItems();
       calculate();
     }
@@ -503,7 +817,6 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <!-- Satuan CEISA Selector: PCE vs KGM -->
               <div class="inline-flex items-center bg-white p-0.5 rounded-xl border border-slate-300" title="Satuan Barang di CEISA 4.0">
                 <button type="button" onclick="setItemUnitType(${item.id}, 'PCE')"
                   class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${!isKgm ? 'bg-[#24384D] text-white' : 'text-slate-600 hover:text-slate-900'}">
@@ -561,7 +874,6 @@
             </div>
           </div>
 
-          <!-- Highlighted Counterpart Price Pill + Tax Breakdown -->
           <div class="mt-3 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div id="itemUnit_${item.id}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border ${style.pill} font-mono-num font-extrabold">
               <span>${isTotalMode ? `Harga / ${unitLabelShort}: 0.00 ${curr}` : `Total Seri: 0.00 ${curr}`}</span>
@@ -632,48 +944,21 @@
     function handleCurrencyChange() {
       const curr = document.getElementById('currency').value;
       const rateInput = document.getElementById('exchangeRate');
-      const kursNote = document.getElementById('kursNote');
-
-      document.querySelectorAll('.currLabel').forEach(el => el.textContent = curr);
-
-      if (curr === 'IDR') {
-        rateInput.value = 1;
-        rateInput.disabled = true;
-        rateInput.className = 'field-readonly w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold';
-        kursNote.textContent = 'IDR = 1';
-      } else {
-        rateInput.disabled = false;
-        if (rateInput.value === '1') rateInput.value = '';
-        rateInput.className = 'field-input w-full rounded-xl pl-9 pr-3 py-2.5 text-xs font-mono-num font-bold';
-        kursNote.textContent = 'Manual';
+      if (curr !== 'IDR' && rateInput.value === '1') {
+        rateInput.value = '';
       }
+      applyCurrencyUIOnly();
       renderItems();
       calculate();
     }
 
     function toggleAutoInvoice() {
-      const auto = document.getElementById('autoInvoice').checked;
-      const invInput = document.getElementById('invoiceTotal');
-      if (auto) {
-        invInput.readOnly = true;
-        invInput.className = 'field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
-      } else {
-        invInput.readOnly = false;
-        invInput.className = 'field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
-      }
+      applyAutoInvoiceUIOnly();
       calculate();
     }
 
     function toggleInsuranceMode() {
-      const auto = document.getElementById('autoInsurance').checked;
-      const insInput = document.getElementById('insurance');
-      if (auto) {
-        insInput.readOnly = true;
-        insInput.className = 'field-readonly w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
-      } else {
-        insInput.readOnly = false;
-        insInput.className = 'field-input w-full rounded-xl px-3 py-2 text-xs font-mono-num font-bold';
-      }
+      applyInsuranceUIOnly();
       calculate();
     }
 
@@ -807,7 +1092,6 @@
       const perKg = grossWeight > 0 ? res.totalPungutan / grossWeight : 0;
       document.getElementById('resPerKg').textContent = formatIDR(perKg);
 
-      // Target Analysis
       const targetPerKg = parseFloat(document.getElementById('targetPerKg').value) || 0;
       const targetTotalPungutan = targetPerKg * grossWeight;
       const diffPerKg = perKg - targetPerKg;
@@ -851,6 +1135,7 @@
       }
 
       computeRecommendations(targetPerKg, targetTotalPungutan, res.totalPungutan, invoiceTotal, freight, grossWeight, kurs, autoIns, insurance, curr);
+      saveCurrentSessionState();
     }
 
     function computeRecommendations(targetPerKg, targetTotal, currentTotal, currentInvoice, freight, grossWeight, kurs, autoIns, fixedIns, curr) {
@@ -933,13 +1218,13 @@
       nextId = 2;
       document.getElementById('currency').value = 'CNY';
       document.getElementById('exchangeRate').value = '';
-      handleCurrencyChange();
+      applyCurrencyUIOnly();
       document.getElementById('autoInvoice').checked = true;
-      toggleAutoInvoice();
+      applyAutoInvoiceUIOnly();
       document.getElementById('invoiceTotal').value = '';
       document.getElementById('freight').value = '';
       document.getElementById('autoInsurance').checked = true;
-      toggleInsuranceMode();
+      applyInsuranceUIOnly();
       document.getElementById('insurance').value = '';
       document.getElementById('grossWeight').value = '';
       document.getElementById('targetPerKg').value = '';
@@ -948,6 +1233,8 @@
     }
 
     function copySummary() {
+      const ses = sessions.find(s => s.id === activeSessionId);
+      const sesName = ses ? ses.name : 'Sesi';
       const curr = document.getElementById('currency').value;
       const kurs = document.getElementById('exchangeRate').value || '0';
       const inv = document.getElementById('invoiceTotal').value || '0';
@@ -971,7 +1258,7 @@
       }).join('\n');
 
       const text = [
-        `=== SIMULASI PUNGUTAN CEISA 4.0 (BC 2.0) ===`,
+        `=== SIMULASI PUNGUTAN CEISA 4.0 (${sesName}) ===`,
         `Valuta: ${curr} | Kurs NDPBM: Rp ${kurs}`,
         `Total Invoice: ${Number(inv).toLocaleString('en-US', { minimumFractionDigits: 2 })} ${curr} | Asuransi: ${ins} ${curr}`,
         `Berat Kotor: ${wgt} Kg | Total Jumlah: ${unitSummary}`,
@@ -999,10 +1286,9 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      handleCurrencyChange();
-      renderItems();
-      calculate();
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadSessionsFromStorage();
+      loadSessionIntoUI(activeSessionId);
     });
   </script>
 </body>
