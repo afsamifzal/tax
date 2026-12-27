@@ -49,77 +49,76 @@
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen py-4 px-3 sm:px-6 lg:px-8 flex justify-center items-start selection:bg-[#2B4865] selection:text-white">
+<body class="min-h-screen py-0 px-0 sm:py-4 sm:px-6 lg:px-8 flex justify-center items-start selection:bg-[#2B4865] selection:text-white">
 
   <!-- Main App Shell -->
-  <div class="w-full max-w-[1360px] bg-white rounded-[30px] shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border border-slate-200/90 flex overflow-hidden min-h-[760px]">
+  <div class="w-full max-w-[1360px] bg-white rounded-none sm:rounded-[30px] shadow-none sm:shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border-0 sm:border border-slate-200/90 flex flex-col lg:flex-row overflow-hidden min-h-screen sm:min-h-[760px]">
 
-    <!-- Slim Left Sidebar (Gemini-style vertical session stack) -->
-    <aside class="flex flex-col items-center justify-between w-[76px] bg-white border-r border-slate-200/80 py-6 shrink-0">
-      <div class="flex flex-col items-center gap-4 w-full flex-1 min-h-0">
+    <!-- Responsive Sidebar: Horizontal top bar on mobile, slim vertical stack on desktop -->
+    <aside class="flex flex-row lg:flex-col items-center justify-between w-full lg:w-[76px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 px-3 py-3 lg:px-0 lg:py-6 shrink-0 gap-3">
+      <div class="flex flex-row lg:flex-col items-center gap-2.5 lg:gap-4 flex-1 min-w-0 lg:w-full">
         <!-- Brand Logo -->
-        <!-- Brand Logo -->
-        <div class="w-11 h-11 rounded-2xl overflow-hidden shadow-sm select-none shrink-0 bg-[#24384D]">
+        <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl lg:rounded-2xl overflow-hidden shadow-sm select-none shrink-0 bg-[#24384D]">
           <img src="logo.png" alt="BerapaNyak?" class="w-full h-full object-cover">
         </div>
 
         <!-- New Session (+) Button -->
         <button type="button" onclick="createNewSession()" title="Sesi Baru"
-          class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-[#24384D] text-[#24384D] hover:text-white border border-dashed border-slate-300 hover:border-[#24384D] flex items-center justify-center transition shrink-0 shadow-2xs">
+          class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-slate-100 hover:bg-[#24384D] text-[#24384D] hover:text-white border border-dashed border-slate-300 hover:border-[#24384D] flex items-center justify-center transition shrink-0 shadow-2xs">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
           </svg>
         </button>
 
-        <div class="w-8 h-px bg-slate-200/90 shrink-0"></div>
+        <div class="w-px h-7 lg:w-8 lg:h-px bg-slate-200/90 shrink-0"></div>
 
-        <!-- Stacked Session List (Newest/recently edited on top, oldest stacked below) -->
-        <div id="sessionSidebarList" class="flex flex-col items-center gap-2.5 w-full px-2 overflow-y-auto flex-1 min-h-0 pb-2"></div>
+        <!-- Session List (Horizontal scroll on mobile, vertical stack on desktop) -->
+        <div id="sessionSidebarList" class="flex flex-row lg:flex-col items-center gap-2 lg:gap-2.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto flex-1 min-w-0 lg:w-full lg:px-2 pb-0 lg:pb-2"></div>
       </div>
 
-      <!-- Bottom Reset Button (Resets active session only) -->
+      <!-- Reset Button -->
       <button type="button" onclick="resetForm()" title="Kosongkan Sesi Aktif"
-        class="flex flex-col items-center gap-1 text-slate-400 hover:text-rose-600 transition pt-3 border-t border-slate-100 w-full shrink-0">
-        <div class="w-10 h-10 rounded-xl hover:bg-rose-50 flex items-center justify-center">
+        class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-rose-600 transition pl-2 lg:pl-0 lg:pt-3 border-l lg:border-l-0 lg:border-t border-slate-100 shrink-0 lg:w-full">
+        <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl hover:bg-rose-50 flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
         </div>
-        <span class="text-[10px] font-bold">Reset</span>
+        <span class="hidden lg:block text-[10px] font-bold">Reset</span>
       </button>
     </aside>
 
     <!-- Main Workspace Content -->
-    <div class="flex-1 bg-[#F8FAFC] p-5 sm:p-7 lg:p-8 min-w-0">
+    <div class="flex-1 bg-[#F8FAFC] p-3.5 sm:p-6 lg:p-8 min-w-0">
 
       <!-- Top Bar -->
-      <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div class="flex flex-wrap items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs">
+      <header class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#24384D]">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="activeSessionNameLabel">Sesi 1</span>
           </span>
           <span class="text-slate-300">|</span>
-          <span id="navCifPill" class="text-xs font-mono-num font-bold text-slate-700">CIF: 0.00 CNY</span>
+          <span id="navCifPill" class="text-[11px] sm:text-xs font-mono-num font-bold text-slate-700">CIF: 0.00 CNY</span>
           <span class="text-slate-300">|</span>
-          <span id="navNdpbmPill" class="text-xs font-mono-num font-extrabold text-[#2B4865]">NDPBM: Rp 0</span>
+          <span id="navNdpbmPill" class="text-[11px] sm:text-xs font-mono-num font-extrabold text-[#2B4865]">NDPBM: Rp 0</span>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="renameSession(activeSessionId)"
-            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+            class="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             Ganti Nama
           </button>
 
           <button type="button" onclick="resetForm()"
-            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+            class="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             Kosongkan
           </button>
 
           <button type="button" onclick="copySummary()" id="btnCopy"
-            class="px-5 py-2.5 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+            class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             <span>Salin Ringkasan</span>
           </button>
@@ -127,20 +126,20 @@
       </header>
 
       <!-- LEFT-TO-RIGHT FLOW GRID -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
         <!-- LEFT COLUMN: STEP 1 & STEP 2 INPUTS (7 Cols) -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="order-2 lg:order-1 lg:col-span-7 space-y-5 sm:space-y-6">
 
           <!-- STEP 1: KOMPONEN BIAYA & KURS -->
-          <section id="step1Section" class="bg-white rounded-[24px] p-6 border border-slate-200/90 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3.5 border-b border-slate-100">
+          <section id="step1Section" class="bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border border-slate-200/90 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5 pb-3.5 border-b border-slate-100">
               <div class="flex items-center gap-2.5">
-                <span class="px-3 py-1 rounded-lg bg-[#24384D] text-white text-xs font-extrabold tracking-wide">
+                <span class="px-3 py-1 rounded-lg bg-[#24384D] text-white text-xs font-extrabold tracking-wide shrink-0">
                   STEP 1
                 </span>
                 <div>
-                  <h2 class="text-base font-extrabold text-slate-900">Komponen Biaya & Kurs</h2>
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Komponen Biaya & Kurs</h2>
                   <p class="text-[11px] text-slate-500">Isi mata uang, kurs KMK CEISA, dan berat kotor dokumen</p>
                 </div>
               </div>
@@ -149,7 +148,7 @@
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-4 sm:mb-5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Valuta (Mata Uang)</label>
                 <select id="currency" onchange="handleCurrencyChange()"
@@ -184,7 +183,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
               <div>
                 <div class="flex items-center justify-between mb-1.5">
                   <label class="block text-[11px] font-bold text-slate-700">Invoice (<span class="currLabel">CNY</span>)</label>
@@ -229,15 +228,15 @@
           </section>
 
           <!-- STEP 2: DAFTAR SERI BARANG -->
-          <section id="step2Section" class="bg-white rounded-[24px] p-6 border border-slate-200/90 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3.5 border-b border-slate-100">
+          <section id="step2Section" class="bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border border-slate-200/90 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5 pb-3.5 border-b border-slate-100">
               <div class="flex items-center gap-2.5">
-                <span class="px-3 py-1 rounded-lg bg-[#2B4865] text-white text-xs font-extrabold tracking-wide">
+                <span class="px-3 py-1 rounded-lg bg-[#2B4865] text-white text-xs font-extrabold tracking-wide shrink-0">
                   STEP 2
                 </span>
                 <div>
                   <div class="flex items-center gap-2">
-                    <h2 class="text-base font-extrabold text-slate-900">Daftar Seri Barang</h2>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Daftar Seri Barang</h2>
                     <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">
                       <span id="itemCountBadge">1</span> Seri
                     </span>
@@ -246,8 +245,8 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2.5">
-                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Mode input harga">
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 flex-1 sm:flex-none justify-center" role="group" aria-label="Mode input harga">
                   <button type="button" id="btnModeTotal" onclick="setPriceMode('total')"
                     class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#24384D] text-white shadow-2xs">
                     Total Harga
@@ -259,7 +258,7 @@
                 </div>
 
                 <button type="button" onclick="addItem()"
-                  class="px-4 py-2 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                  class="flex-1 sm:flex-none justify-center px-4 py-2 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                   Tambah Seri
                 </button>
@@ -272,10 +271,10 @@
         </div>
 
         <!-- RIGHT COLUMN: OUTPUTS, RINCIAN & TARGET/KG (5 Cols - STICKY) -->
-        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
+        <div class="order-1 lg:order-2 lg:col-span-5 space-y-4 sm:space-y-5 lg:sticky lg:top-6">
 
           <!-- HERO SLATE-TEAL OUTPUT BANNER -->
-          <section class="hero-slate-banner text-white rounded-[24px] p-6 shadow-lg shadow-slate-900/10 relative overflow-hidden">
+          <section class="hero-slate-banner text-white rounded-[20px] sm:rounded-[24px] p-5 sm:p-6 shadow-lg shadow-slate-900/10 relative overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-200">
                 HASIL PUNGUTAN PER KILO
@@ -292,41 +291,41 @@
 
             <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-200">Total Pungutan Dibayar</span>
-              <span id="resTotalPungutan" class="text-lg font-mono-num font-extrabold text-amber-300">Rp 0</span>
+              <span id="resTotalPungutan" class="text-base sm:text-lg font-mono-num font-extrabold text-amber-300">Rp 0</span>
             </div>
           </section>
 
           <!-- RINCIAN PPN, BM, PPh -->
-          <div class="grid grid-cols-3 gap-3">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-2xs">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-extrabold text-[10px]">PPN</span>
                 <span class="text-[10px] font-bold text-slate-400">Impor</span>
               </div>
-              <div id="resPpn" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
+              <div id="resPpn" class="text-[11px] sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
+            <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-2xs">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-extrabold text-[10px]">BM</span>
                 <span class="text-[10px] font-bold text-slate-400">Masuk</span>
               </div>
-              <div id="resBm" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
+              <div id="resBm" class="text-[11px] sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
+            <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-2xs">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">PPh</span>
                 <span class="text-[10px] font-bold text-slate-400">Ps. 22</span>
               </div>
-              <div id="resPph" class="text-xs sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
+              <div id="resPph" class="text-[11px] sm:text-sm font-mono-num font-extrabold text-slate-900 truncate">Rp 0</div>
             </div>
           </div>
 
           <!-- TARGET PATOKAN & AUTO-ADJUST -->
-          <section id="targetCard" class="bg-white rounded-[24px] p-6 border-2 border-slate-200/90 shadow-xs transition-colors">
+          <section id="targetCard" class="bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border-2 border-slate-200/90 shadow-xs transition-colors">
             <div class="flex items-center justify-between gap-2 mb-4">
-              <label for="targetPerKg" class="text-base font-extrabold text-slate-900">
+              <label for="targetPerKg" class="text-sm sm:text-base font-extrabold text-slate-900">
                 Target Patokan / Kg
               </label>
               <span id="statusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
@@ -682,12 +681,12 @@
         const isActive = ses.id === activeSessionId;
         const shortLabel = getSessionShortLabel(ses.name);
         return `
-          <div class="relative group w-full flex justify-center">
+          <div class="relative group shrink-0 lg:w-full flex justify-center">
             <button type="button"
               onclick="switchSession('${ses.id}')"
               ondblclick="renameSession('${ses.id}')"
               title="${escapeHtml(ses.name)} (Double-click untuk ganti nama)"
-              class="w-11 h-11 rounded-xl flex items-center justify-center text-xs font-extrabold transition select-none border ${
+              class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center text-xs font-extrabold transition select-none border ${
                 isActive
                   ? 'bg-[#24384D] text-white border-[#24384D] shadow-sm'
                   : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
@@ -831,15 +830,15 @@
         const activePriceField = isTotalMode ? 'totalPrice' : 'unitPrice';
 
         return `
-        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 transition" data-id="${item.id}">
+        <div class="p-3.5 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 transition" data-id="${item.id}">
           <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
-            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <div class="flex items-center gap-2 flex-1 min-w-[180px]">
               <span class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg border ${style.badge} shrink-0">
                 Seri ${idx + 1}
               </span>
               <input type="text" value="${escapeHtml(item.name)}" placeholder="${isKgm ? 'Mis. Phone Strap (360 pcs)' : 'Mis. Phone Case'}"
                 oninput="updateItemField(${item.id}, 'name', this.value)"
-                class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-[#24384D] focus:outline-none">
+                class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-[#24384D] focus:outline-none">
             </div>
 
             <div class="flex items-center gap-1.5">
@@ -892,7 +891,7 @@
                 class="w-full rounded-xl bg-white border border-slate-300 px-2.5 py-2 text-xs font-mono-num font-bold text-slate-900 focus:border-[#24384D] focus:outline-none">
             </div>
 
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">PPh (%)</label>
               <input type="number" value="${item.pph}" placeholder="2.5" min="0" max="100" step="any"
                 oninput="updateItemField(${item.id}, 'pph', this.value === '' ? '' : (parseFloat(this.value) || 0))"
@@ -1135,25 +1134,25 @@
       const isMatch = targetPerKg > 0 && grossWeight > 0 && Math.abs(diffPerKg) <= 50;
 
       if (targetPerKg <= 0 || grossWeight <= 0) {
-        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-slate-200/90 shadow-xs transition-colors';
+        targetCard.className = 'bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border-2 border-slate-200/90 shadow-xs transition-colors';
         statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200';
         statusBadge.textContent = 'SET TARGET';
         diffPerKgEl.className = 'font-mono-num font-extrabold text-slate-800';
         diffTotalEl.className = 'font-mono-num font-extrabold text-slate-800';
       } else if (isMatch) {
-        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-emerald-500 shadow-sm transition-colors';
+        targetCard.className = 'bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border-2 border-emerald-500 shadow-sm transition-colors';
         statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
         statusBadge.textContent = 'PAS / SESUAI';
         diffPerKgEl.className = 'font-mono-num font-extrabold text-emerald-700';
         diffTotalEl.className = 'font-mono-num font-extrabold text-emerald-700';
       } else if (diffPerKg < 0) {
-        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-amber-500 shadow-sm transition-colors';
+        targetCard.className = 'bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border-2 border-amber-500 shadow-sm transition-colors';
         statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
         statusBadge.textContent = 'KEKURANGAN';
         diffPerKgEl.className = 'font-mono-num font-extrabold text-amber-700';
         diffTotalEl.className = 'font-mono-num font-extrabold text-amber-700';
       } else {
-        targetCard.className = 'bg-white rounded-[24px] p-6 border-2 border-rose-500 shadow-sm transition-colors';
+        targetCard.className = 'bg-white rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 border-2 border-rose-500 shadow-sm transition-colors';
         statusBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300';
         statusBadge.textContent = 'KELEBIHAN';
         diffPerKgEl.className = 'font-mono-num font-extrabold text-rose-700';
