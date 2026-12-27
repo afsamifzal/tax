@@ -401,6 +401,40 @@
     </div>
   </div>
 
+<!-- Rename Session Modal -->
+  <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]" onclick="handleRenameBackdropClick(event)">
+    <div class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="renameModalTitle" class="text-sm font-extrabold text-slate-900">Ganti Nama Sesi</h3>
+        <button type="button" onclick="closeRenameModal()" title="Tutup"
+          class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitRenameSession(event)" class="space-y-4">
+        <div>
+          <label for="renameInput" class="block text-[11px] font-bold text-slate-600 mb-1.5">Nama Sesi</label>
+          <input type="text" id="renameInput" maxlength="60" required
+            onkeydown="handleRenameKeydown(event)"
+            class="field-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold"
+            placeholder="Mis. Batch Shenzhen #1">
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRenameModal()"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+            Batal
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold transition">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://wklimgcxbwejmzqfrjal.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_NyQJPDVQ8IfqQtnAKzYcbw_yIFrKMaf';
@@ -633,18 +667,63 @@
       loadSessionIntoUI(id);
     }
 
-    async function renameSession(id) {
+    let renamingSessionId = null;
+
+    function renameSession(id) {
       const ses = sessions.find(s => s.id === id);
       if (!ses) return;
-      const newName = prompt('Ganti nama sesi:', ses.name);
-      if (newName !== null && newName.trim() !== '') {
-        ses.name = newName.trim();
-        if (ses.id === activeSessionId) {
-          document.getElementById('activeSessionNameLabel').textContent = ses.name;
-        }
-        renderSessionSidebar();
-        await upsertSessionToSupabase(ses);
+      renamingSessionId = id;
+
+      const modal = document.getElementById('renameModal');
+      const input = document.getElementById('renameInput');
+      input.value = ses.name || '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+    }
+
+    function closeRenameModal() {
+      const modal = document.getElementById('renameModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renamingSessionId = null;
+    }
+
+    function handleRenameBackdropClick(event) {
+      if (event.target.id === 'renameModal') {
+        closeRenameModal();
       }
+    }
+
+    function handleRenameKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRenameModal();
+      }
+    }
+
+    async function submitRenameSession(event) {
+      event.preventDefault();
+      const id = renamingSessionId;
+      const input = document.getElementById('renameInput');
+      const newName = input.value.trim();
+      if (!id || !newName) return;
+
+      const ses = sessions.find(s => s.id === id);
+      closeRenameModal();
+      if (!ses || ses.name === newName) return;
+
+      ses.name = newName;
+      if (ses.id === activeSessionId) {
+        document.getElementById('activeSessionNameLabel').textContent = ses.name;
+      }
+      renderSessionSidebar();
+      await upsertSessionToSupabase(ses);
     }
 
     async function deleteSession(event, id) {
