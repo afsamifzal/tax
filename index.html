@@ -47,44 +47,137 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+    /* Transisi halus collapsible sidebar di desktop */
+    @media (min-width: 1024px) {
+      #appSidebar {
+        transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen py-0 px-0 sm:py-4 sm:px-6 lg:px-8 flex justify-center items-start selection:bg-[#2B4865] selection:text-white">
 
-  <!-- Main App Shell -->
-  <div class="w-full max-w-[1360px] bg-white rounded-none sm:rounded-[30px] shadow-none sm:shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border-0 sm:border border-slate-200/90 flex flex-col lg:flex-row overflow-hidden min-h-screen sm:min-h-[760px]">
+  <!-- Mobile Drawer Backdrop -->
+  <div id="mobileDrawerBackdrop" onclick="closeMobileDrawer()"
+    class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] hidden lg:hidden"></div>
 
-    <!-- Responsive Sidebar: Horizontal top bar on mobile, slim vertical stack on desktop -->
-    <aside class="flex flex-row lg:flex-col items-center justify-between w-full lg:w-[76px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 px-3 py-3 lg:px-0 lg:py-6 shrink-0 gap-3">
-      <div class="flex flex-row lg:flex-col items-center gap-2.5 lg:gap-4 flex-1 min-w-0 lg:w-full">
-        <!-- Brand Logo -->
-        <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl lg:rounded-2xl overflow-hidden shadow-sm select-none shrink-0 bg-[#24384D]">
+  <!-- Mobile Drawer (Daftar Lengkap Sesi + Search) -->
+  <div id="mobileDrawer"
+    class="fixed inset-y-0 left-0 z-50 w-[290px] max-w-[85vw] bg-white shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out flex flex-col lg:hidden">
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl overflow-hidden bg-[#24384D] shrink-0">
           <img src="logo.png" alt="BerapaNyak?" class="w-full h-full object-cover">
         </div>
+        <div>
+          <div class="text-sm font-extrabold text-slate-900 leading-tight">Daftar Sesi</div>
+          <div id="mobileSessionCount" class="text-[11px] text-slate-500 font-semibold">0 Sesi</div>
+        </div>
+      </div>
+      <button type="button" onclick="closeMobileDrawer()" title="Tutup"
+        class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
 
-        <!-- New Session (+) Button -->
-        <button type="button" onclick="createNewSession()" title="Sesi Baru"
-          class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-slate-100 hover:bg-[#24384D] text-[#24384D] hover:text-white border border-dashed border-slate-300 hover:border-[#24384D] flex items-center justify-center transition shrink-0 shadow-2xs">
+    <div class="p-3 border-b border-slate-100 space-y-2.5">
+      <button type="button" onclick="createNewSession(); closeMobileDrawer();"
+        class="w-full py-2.5 px-3 rounded-xl bg-[#24384D] hover:bg-[#1a2938] text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        Sesi Baru
+      </button>
+      <div class="relative">
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input type="text" id="mobileSearchInput" oninput="handleSearchInput(this.value)"
+          placeholder="Cari nama atau nomor PIB/AWB..."
+          class="field-input w-full rounded-xl pl-8 pr-3 py-2 text-xs font-semibold">
+      </div>
+    </div>
+
+    <div id="mobileDrawerList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+
+    <div class="p-3 border-t border-slate-100">
+      <button type="button" onclick="resetForm(); closeMobileDrawer();"
+        class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Kosongkan Sesi Aktif
+      </button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="w-full max-w-[1440px] bg-white rounded-none sm:rounded-[30px] shadow-none sm:shadow-[0_24px_60px_-15px_rgba(30,41,59,0.18)] border-0 sm:border border-slate-200/90 flex flex-col lg:flex-row overflow-hidden min-h-screen sm:min-h-[760px]">
+
+    <!-- Responsive Collapsible Sidebar -->
+    <aside id="appSidebar"
+      class="flex flex-row lg:flex-col items-center lg:items-stretch justify-between w-full lg:w-[76px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 px-3 py-3 lg:px-3 lg:py-5 shrink-0 gap-2.5 lg:gap-3">
+
+      <!-- Top Group: Logo, Toggle, New Session, Search -->
+      <div class="flex flex-row lg:flex-col items-center lg:items-stretch gap-2 lg:gap-3 flex-1 min-w-0">
+
+        <!-- Brand Logo + Desktop Expand/Collapse Button -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl lg:rounded-2xl overflow-hidden shadow-sm select-none shrink-0 bg-[#24384D] mx-auto lg:mx-0">
+              <img src="logo.png" alt="BerapaNyak?" class="w-full h-full object-cover">
+            </div>
+            <div class="sidebar-expanded-only hidden min-w-0">
+              <div class="text-sm font-extrabold text-slate-900 leading-tight truncate">BerapaNyak?</div>
+              <div class="text-[10px] font-bold text-slate-400 truncate">Simulasi CEISA 4.0</div>
+            </div>
+          </div>
+
+          <!-- Desktop Collapse Toggle -->
+          <button type="button" onclick="toggleSidebar()" id="btnToggleSidebar" title="Perlebar / Ciutkan Sidebar"
+            class="hidden lg:flex w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 items-center justify-center transition shrink-0">
+            <svg id="toggleSidebarIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile Drawer Trigger (List Lengkap Sesi) -->
+        <button type="button" onclick="openMobileDrawer()" title="Lihat Semua Sesi"
+          class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h10"/>
           </svg>
         </button>
 
-        <div class="w-px h-7 lg:w-8 lg:h-px bg-slate-200/90 shrink-0"></div>
+        <!-- New Session (+) Button -->
+        <button type="button" onclick="createNewSession()" title="Sesi Baru"
+          class="h-10 lg:h-11 rounded-xl bg-slate-100 hover:bg-[#24384D] text-[#24384D] hover:text-white border border-dashed border-slate-300 hover:border-[#24384D] flex items-center justify-center gap-2 transition shrink-0 shadow-2xs w-10 lg:w-full">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span class="sidebar-expanded-only hidden text-xs font-extrabold whitespace-nowrap">Sesi Baru</span>
+        </button>
+
+        <!-- Desktop Search (Visible only when expanded) -->
+        <div class="sidebar-expanded-only hidden relative shrink-0">
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <input type="text" id="desktopSearchInput" oninput="handleSearchInput(this.value)"
+            placeholder="Cari sesi / kode..."
+            class="field-input w-full rounded-xl pl-8 pr-3 py-2 text-xs font-semibold">
+        </div>
+
+        <div class="w-px h-7 lg:w-full lg:h-px bg-slate-200/90 shrink-0"></div>
 
         <!-- Session List (Horizontal scroll on mobile, vertical stack on desktop) -->
-        <div id="sessionSidebarList" class="flex flex-row lg:flex-col items-center gap-2 lg:gap-2.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto flex-1 min-w-0 lg:w-full lg:px-2 pb-0 lg:pb-2"></div>
+        <div id="sessionSidebarList" class="flex flex-row lg:flex-col items-center lg:items-stretch gap-2 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto flex-1 min-w-0 lg:pb-2"></div>
       </div>
 
-      <!-- Reset Button -->
+      <!-- Bottom Reset Button -->
       <button type="button" onclick="resetForm()" title="Kosongkan Sesi Aktif"
-        class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-rose-600 transition pl-2 lg:pl-0 lg:pt-3 border-l lg:border-l-0 lg:border-t border-slate-100 shrink-0 lg:w-full">
-        <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl hover:bg-rose-50 flex items-center justify-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        class="flex flex-row lg:flex-col items-center justify-center gap-1.5 text-slate-400 hover:text-rose-600 transition pl-2 lg:pl-0 lg:pt-3 border-l lg:border-l-0 lg:border-t border-slate-100 shrink-0 lg:w-full">
+        <div class="w-9 h-9 lg:w-full lg:h-10 rounded-xl hover:bg-rose-50 flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
+          <span class="sidebar-expanded-only hidden text-xs font-bold whitespace-nowrap">Kosongkan Sesi</span>
         </div>
-        <span class="hidden lg:block text-[10px] font-bold">Reset</span>
+        <span class="sidebar-collapsed-only hidden lg:block text-[10px] font-bold">Reset</span>
       </button>
     </aside>
 
@@ -93,10 +186,10 @@
 
       <!-- Top Bar -->
       <header class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#24384D]">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="activeSessionNameLabel">Sesi 1</span>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs min-w-0">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#24384D] min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="activeSessionNameLabel" class="truncate max-w-[200px] sm:max-w-[300px]">Sesi 1</span>
           </span>
           <span class="text-slate-300">|</span>
           <span id="navCifPill" class="text-[11px] sm:text-xs font-mono-num font-bold text-slate-700">CIF: 0.00 CNY</span>
@@ -401,7 +494,7 @@
     </div>
   </div>
 
-<!-- Rename Session Modal -->
+  <!-- Rename Session Modal -->
   <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]" onclick="handleRenameBackdropClick(event)">
     <div class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
       <div class="flex items-center justify-between mb-3">
@@ -418,7 +511,7 @@
           <input type="text" id="renameInput" maxlength="60" required
             onkeydown="handleRenameKeydown(event)"
             class="field-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold"
-            placeholder="Mis. Batch Shenzhen #1">
+            placeholder="Mis. LOGARITMA / 120-1923123">
         </div>
 
         <div class="flex items-center justify-end gap-2">
@@ -445,6 +538,9 @@
     let activeSessionId = null;
     let isLoadingSession = false;
 
+    let sidebarExpanded = localStorage.getItem('berapanyak_sidebar_expanded') === 'true';
+    let sessionSearchQuery = '';
+
     let priceInputMode = 'total';
     let items = [];
     let nextId = 2;
@@ -461,7 +557,67 @@
     ];
 
     // =========================================================================
-    // SESSION MANAGEMENT (Vertical Sidebar Stack - Bump on Edit Only)
+    // SIDEBAR COLLAPSE & MOBILE DRAWER
+    // =========================================================================
+    function isDesktopView() {
+      return window.innerWidth >= 1024;
+    }
+
+    function applySidebarState() {
+      const aside = document.getElementById('appSidebar');
+      const icon = document.getElementById('toggleSidebarIcon');
+      const expandedEls = document.querySelectorAll('.sidebar-expanded-only');
+      const collapsedEls = document.querySelectorAll('.sidebar-collapsed-only');
+
+      if (sidebarExpanded && isDesktopView()) {
+        aside.classList.remove('lg:w-[76px]');
+        aside.classList.add('lg:w-[260px]');
+        icon.classList.add('rotate-180');
+        expandedEls.forEach(el => el.classList.remove('hidden'));
+        collapsedEls.forEach(el => el.classList.add('hidden'));
+      } else {
+        aside.classList.remove('lg:w-[260px]');
+        aside.classList.add('lg:w-[76px]');
+        icon.classList.remove('rotate-180');
+        expandedEls.forEach(el => el.classList.add('hidden'));
+        collapsedEls.forEach(el => el.classList.remove('hidden'));
+      }
+      renderSessionSidebar();
+    }
+
+    function toggleSidebar() {
+      sidebarExpanded = !sidebarExpanded;
+      localStorage.setItem('berapanyak_sidebar_expanded', sidebarExpanded ? 'true' : 'false');
+      applySidebarState();
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('mobileDrawer').classList.remove('-translate-x-full');
+      renderMobileDrawerList();
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+      document.getElementById('mobileDrawer').classList.add('-translate-x-full');
+    }
+
+    function handleSearchInput(val) {
+      sessionSearchQuery = (val || '').toLowerCase();
+      const dInput = document.getElementById('desktopSearchInput');
+      const mInput = document.getElementById('mobileSearchInput');
+      if (dInput && dInput.value.toLowerCase() !== sessionSearchQuery) dInput.value = val;
+      if (mInput && mInput.value.toLowerCase() !== sessionSearchQuery) mInput.value = val;
+      renderSessionSidebar();
+      renderMobileDrawerList();
+    }
+
+    window.addEventListener('resize', () => {
+      applySidebarState();
+    });
+
+    // =========================================================================
+    // SESSION MANAGEMENT (Collapsible Sidebar - Bump on Edit Only)
     // =========================================================================
     function getNextSessionName() {
       let maxNum = 0;
@@ -501,9 +657,22 @@
       if (!clean) return 'S1';
       const sesiMatch = clean.match(/^sesi\s*(\d+)$/i);
       if (sesiMatch) return 'S' + sesiMatch[1];
-      const words = clean.split(/\s+/);
+      const words = clean.split(/[\s/]+/).filter(Boolean);
       if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
       return clean.slice(0, 2).toUpperCase();
+    }
+
+    // Pisahkan "LOGARITMA / 120-1923123" jadi judul & subjudul biar rapi saat expanded
+    function parseSessionTitle(name) {
+      const clean = (name || '').trim();
+      if (clean.includes('/')) {
+        const parts = clean.split('/');
+        return {
+          title: parts[0].trim(),
+          subtitle: parts.slice(1).join('/').trim()
+        };
+      }
+      return { title: clean, subtitle: '' };
     }
 
     async function loadSessionsFromStorage() {
@@ -562,7 +731,6 @@
       if (idx === -1) return;
       const ses = sessions[idx];
 
-      // Simpan snapshot data lama untuk dibandingkan
       const prevSnapshot = JSON.stringify({
         currency: ses.currency,
         exchangeRate: ses.exchangeRate,
@@ -577,7 +745,6 @@
         items: ses.items
       });
 
-      // Ambil nilai terbaru dari UI
       ses.currency = document.getElementById('currency').value;
       ses.exchangeRate = document.getElementById('exchangeRate').value;
       ses.grossWeight = document.getElementById('grossWeight').value;
@@ -605,12 +772,12 @@
         items: ses.items
       });
 
-      // Hanya naikkan & simpan jika ada perubahan isi data
       if (prevSnapshot !== newSnapshot) {
         if (idx > 0) {
           sessions.splice(idx, 1);
           sessions.unshift(ses);
           renderSessionSidebar();
+          renderMobileDrawerList();
         }
         saveSessionsToStorage();
       }
@@ -648,9 +815,10 @@
       applyPriceModeUIOnly();
 
       renderSessionSidebar();
+      renderMobileDrawerList();
       renderItems();
       isLoadingSession = false;
-      calculate(false); // Jangan trigger upsert saat baru load/buka sesi
+      calculate(false);
     }
 
     async function createNewSession() {
@@ -723,6 +891,7 @@
         document.getElementById('activeSessionNameLabel').textContent = ses.name;
       }
       renderSessionSidebar();
+      renderMobileDrawerList();
       await upsertSessionToSupabase(ses);
     }
 
@@ -740,34 +909,31 @@
         loadSessionIntoUI(nextSes.id);
       } else {
         renderSessionSidebar();
+        renderMobileDrawerList();
       }
 
-      const { data, error } = await sb
+      const { error } = await sb
         .from('ceisa_sessions')
         .delete()
         .eq('id', id)
         .select();
 
-      console.log('Hasil delete:', { data, error });
-      if (error) {
-        console.error('Gagal hapus sesi di Supabase:', error);
-      }
+      if (error) console.error('Gagal hapus sesi di Supabase:', error);
     }
 
-    // Atur warna ikon sidebar berdasarkan keyword nama sesi
     // Warna solid selalu aktif berdasarkan keyword nama sesi
     function getSessionColorClasses(name, isActive) {
       const lower = (name || '').toLowerCase();
 
       if (lower.includes('logaritma')) {
-        return `bg-[#870505] text-white border-[#E11D48] hover:bg-[#BE123C] ${
+        return `bg-[#870505] text-white border-[#870505] hover:bg-[#6e0404] ${
           isActive ? 'ring-2 ring-rose-300 ring-offset-1 shadow-md' : 'shadow-sm opacity-90 hover:opacity-100'
         }`;
       }
 
       if (lower.includes('loyal')) {
-        return `bg-[#0283E6] text-white border-[#E11D48] hover:bg-[#BE123C] ${
-          isActive ? 'ring-2 ring-rose-300 ring-offset-1 shadow-md' : 'shadow-sm opacity-90 hover:opacity-100'
+        return `bg-[#0283E6] text-white border-[#0283E6] hover:bg-[#0369A1] ${
+          isActive ? 'ring-2 ring-sky-300 ring-offset-1 shadow-md' : 'shadow-sm opacity-90 hover:opacity-100'
         }`;
       }
 
@@ -777,13 +943,54 @@
         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900';
     }
 
+    function getFilteredSessions() {
+      if (!sessionSearchQuery) return sessions;
+      return sessions.filter(s => (s.name || '').toLowerCase().includes(sessionSearchQuery));
+    }
+
     function renderSessionSidebar() {
       const container = document.getElementById('sessionSidebarList');
-      container.innerHTML = sessions.map(ses => {
+      const expanded = sidebarExpanded && isDesktopView();
+      const filtered = getFilteredSessions();
+
+      if (filtered.length === 0) {
+        container.innerHTML = expanded
+          ? `<div class="text-center text-xs text-slate-400 py-6 font-semibold">Sesi tidak ditemukan</div>`
+          : '';
+        return;
+      }
+
+      container.innerHTML = filtered.map(ses => {
         const isActive = ses.id === activeSessionId;
         const shortLabel = getSessionShortLabel(ses.name);
         const colorClasses = getSessionColorClasses(ses.name, isActive);
+        const { title, subtitle } = parseSessionTitle(ses.name);
 
+        if (expanded) {
+          return `
+            <div class="relative group w-full flex items-center gap-2.5 p-2 rounded-xl border transition cursor-pointer ${
+              isActive
+                ? 'bg-slate-100 border-slate-300 shadow-2xs'
+                : 'bg-white border-slate-100 hover:bg-slate-50 hover:border-slate-200'
+            }" onclick="switchSession('${ses.id}')" ondblclick="renameSession('${ses.id}')" title="${escapeHtml(ses.name)}">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[11px] font-extrabold shrink-0 border ${colorClasses}">
+                ${escapeHtml(shortLabel)}
+              </div>
+              <div class="flex-1 min-w-0 pr-5">
+                <div class="text-xs font-extrabold text-slate-900 truncate leading-tight">${escapeHtml(title)}</div>
+                ${subtitle ? `<div class="text-[11px] font-mono-num font-semibold text-slate-500 truncate mt-0.5">${escapeHtml(subtitle)}</div>` : ''}
+              </div>
+              ${sessions.length > 1 ? `
+                <button type="button" onclick="deleteSession(event, '${ses.id}')" title="Hapus ${escapeHtml(ses.name)}"
+                  class="opacity-0 group-hover:opacity-100 absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white hover:bg-rose-500 text-slate-400 hover:text-white border border-slate-200 hover:border-rose-500 flex items-center justify-center transition">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        // Mode Ciut (Mobile top bar & Desktop collapsed)
         return `
           <div class="relative group shrink-0 lg:w-full flex justify-center">
             <button type="button"
@@ -799,6 +1006,54 @@
                 <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
             ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMobileDrawerList() {
+      const container = document.getElementById('mobileDrawerList');
+      const countEl = document.getElementById('mobileSessionCount');
+      const filtered = getFilteredSessions();
+
+      countEl.textContent = `${sessions.length} Sesi`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-8 font-semibold">Sesi tidak ditemukan</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(ses => {
+        const isActive = ses.id === activeSessionId;
+        const shortLabel = getSessionShortLabel(ses.name);
+        const colorClasses = getSessionColorClasses(ses.name, isActive);
+        const { title, subtitle } = parseSessionTitle(ses.name);
+
+        return `
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl border transition cursor-pointer ${
+            isActive
+              ? 'bg-slate-100 border-slate-300 shadow-2xs'
+              : 'bg-white border-slate-200/80 hover:bg-slate-50'
+          }" onclick="switchSession('${ses.id}'); closeMobileDrawer();">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 border ${colorClasses}">
+              ${escapeHtml(shortLabel)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 truncate leading-tight">${escapeHtml(title)}</div>
+              ${subtitle ? `<div class="text-[11px] font-mono-num font-semibold text-slate-500 truncate mt-0.5">${escapeHtml(subtitle)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); closeMobileDrawer(); renameSession('${ses.id}');" title="Ganti Nama"
+                class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+              ${sessions.length > 1 ? `
+                <button type="button" onclick="deleteSession(event, '${ses.id}')" title="Hapus"
+                  class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              ` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -1412,6 +1667,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      applySidebarState();
       await loadSessionsFromStorage();
       loadSessionIntoUI(activeSessionId);
     });
