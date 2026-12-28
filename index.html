@@ -117,7 +117,7 @@
       <div class="flex flex-row lg:flex-col items-center lg:items-stretch gap-2 lg:gap-3 flex-1 min-w-0">
 
         <!-- Brand Logo + Desktop Expand/Collapse Button -->
-        <div class="flex items-center justify-between gap-2 shrink-0">
+        <div id="sidebarHeaderRow" class="flex flex-col items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl lg:rounded-2xl overflow-hidden shadow-sm select-none shrink-0 bg-[#24384D] mx-auto lg:mx-0">
               <img src="logo.png" alt="BerapaNyak?" class="w-full h-full object-cover">
@@ -565,6 +565,7 @@
 
     function applySidebarState() {
       const aside = document.getElementById('appSidebar');
+      const headerRow = document.getElementById('sidebarHeaderRow');
       const icon = document.getElementById('toggleSidebarIcon');
       const expandedEls = document.querySelectorAll('.sidebar-expanded-only');
       const collapsedEls = document.querySelectorAll('.sidebar-collapsed-only');
@@ -572,12 +573,16 @@
       if (sidebarExpanded && isDesktopView()) {
         aside.classList.remove('lg:w-[76px]');
         aside.classList.add('lg:w-[260px]');
+        headerRow.classList.remove('flex-col');
+        headerRow.classList.add('flex-row');
         icon.classList.add('rotate-180');
         expandedEls.forEach(el => el.classList.remove('hidden'));
         collapsedEls.forEach(el => el.classList.add('hidden'));
       } else {
         aside.classList.remove('lg:w-[260px]');
         aside.classList.add('lg:w-[76px]');
+        headerRow.classList.remove('flex-row');
+        headerRow.classList.add('flex-col');
         icon.classList.remove('rotate-180');
         expandedEls.forEach(el => el.classList.add('hidden'));
         collapsedEls.forEach(el => el.classList.remove('hidden'));
