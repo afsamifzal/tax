@@ -45,14 +45,14 @@ function applySidebarState() {
 
   if (sidebarExpanded && isDesktopView()) {
     aside.classList.remove('lg:w-[76px]');
-    aside.classList.add('lg:w-[260px]');
+    aside.classList.add('lg:w-[232px]');
     headerRow.classList.remove('flex-col');
     headerRow.classList.add('flex-row');
     icon.classList.add('rotate-180');
     expandedEls.forEach(el => el.classList.remove('hidden'));
     collapsedEls.forEach(el => el.classList.add('hidden'));
   } else {
-    aside.classList.remove('lg:w-[260px]');
+    aside.classList.remove('lg:w-[232px]');
     aside.classList.add('lg:w-[76px]');
     headerRow.classList.remove('flex-row');
     headerRow.classList.add('flex-col');
