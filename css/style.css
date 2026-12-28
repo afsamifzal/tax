@@ -1,1 +1,50 @@
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #DCE3F0;
+  color: #1E293B;
+  -webkit-font-smoothing: antialiased;
+}
 
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-slate-banner {
+  background: linear-gradient(135deg, #24384D 0%, #33506E 55%, #3E6385 100%);
+}
+
+.field-input {
+  background-color: #F1F5F9;
+  border: 1.5px solid #CBD5E1;
+  color: #0F172A;
+  transition: all 0.15s ease;
+}
+
+.field-input:focus {
+  background-color: #FFFFFF;
+  border-color: #2B4865;
+  box-shadow: 0 0 0 3px rgba(43, 72, 101, 0.14);
+  outline: none;
+}
+
+.field-readonly {
+  background-color: #E2E8F0;
+  border: 1.5px solid #CBD5E1;
+  color: #334155;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.7;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+@media (min-width: 1024px) {
+  #appSidebar {
+    transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
