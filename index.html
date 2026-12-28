@@ -754,22 +754,43 @@
       }
     }
 
+    // Atur warna ikon sidebar berdasarkan keyword nama sesi
+    // Warna solid selalu aktif berdasarkan keyword nama sesi
+    function getSessionColorClasses(name, isActive) {
+      const lower = (name || '').toLowerCase();
+
+      if (lower.includes('logaritma')) {
+        return `bg-[#870505] text-white border-[#E11D48] hover:bg-[#BE123C] ${
+          isActive ? 'ring-2 ring-rose-300 ring-offset-1 shadow-md' : 'shadow-sm opacity-90 hover:opacity-100'
+        }`;
+      }
+
+      if (lower.includes('loyal')) {
+        return `bg-[#0283E6] text-white border-[#E11D48] hover:bg-[#BE123C] ${
+          isActive ? 'ring-2 ring-rose-300 ring-offset-1 shadow-md' : 'shadow-sm opacity-90 hover:opacity-100'
+        }`;
+      }
+
+      // Default (kalau tidak mengandung keyword di atas)
+      return isActive
+        ? 'bg-[#24384D] text-white border-[#24384D] shadow-sm ring-2 ring-slate-300 ring-offset-1'
+        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900';
+    }
+
     function renderSessionSidebar() {
       const container = document.getElementById('sessionSidebarList');
       container.innerHTML = sessions.map(ses => {
         const isActive = ses.id === activeSessionId;
         const shortLabel = getSessionShortLabel(ses.name);
+        const colorClasses = getSessionColorClasses(ses.name, isActive);
+
         return `
           <div class="relative group shrink-0 lg:w-full flex justify-center">
             <button type="button"
               onclick="switchSession('${ses.id}')"
               ondblclick="renameSession('${ses.id}')"
               title="${escapeHtml(ses.name)} (Double-click untuk ganti nama)"
-              class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center text-xs font-extrabold transition select-none border ${
-                isActive
-                  ? 'bg-[#24384D] text-white border-[#24384D] shadow-sm'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-              }">
+              class="w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center text-xs font-extrabold transition select-none border ${colorClasses}">
               ${escapeHtml(shortLabel)}
             </button>
             ${sessions.length > 1 ? `
